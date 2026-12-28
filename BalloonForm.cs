@@ -1145,6 +1145,19 @@ namespace Cevirgec
             menu.Items.Add(opacityMenu);
             menu.Items.Add(new ToolStripSeparator());
 
+            ToolStripMenuItem pptxBgItem = new ToolStripMenuItem("Sunum → Görsel: Arka planla al");
+            pptxBgItem.Click += delegate
+            {
+                if (_settings != null)
+                {
+                    _settings.pptxSadeceGorsel = !_settings.pptxSadeceGorsel;
+                    _settings.Save();
+                }
+                if (_owner != null && !_owner.IsDisposed) _owner.RefreshOpenSettings();
+            };
+            menu.Items.Add(pptxBgItem);
+            menu.Items.Add(new ToolStripSeparator());
+
             ToolStripMenuItem hideItem = new ToolStripMenuItem("Balonu gizle");
             hideItem.Click += delegate { if (_owner != null && !_owner.IsDisposed) _owner.SetBalloonChecked(false); else Hide(); };
             menu.Items.Add(hideItem);
@@ -1214,6 +1227,12 @@ namespace Cevirgec
                 opacityMenu.Text = string.Format(L.T("Görünürlük (%{0})", "Opacity ({0}%)"), curPct);
                 foreach (ToolStripMenuItem op in opacityItems)
                     op.Checked = (Math.Abs((int)op.Tag - curPct) <= 4);
+
+                bool pptxWithBg = (_settings == null || !_settings.pptxSadeceGorsel);
+                pptxBgItem.Checked = pptxWithBg;
+                pptxBgItem.Text = pptxWithBg
+                    ? L.T("Sunum → Görsel: Arka planla al (Açık)", "PPTX → Images: With background (On)")
+                    : L.T("Sunum → Görsel: Arka planla al (Sadece görseller)", "PPTX → Images: With background (Images only)");
 
                 resetLogoItem.Text = HasCustomLogo
                     ? L.T("Varsayılan çark logosuna dön", "Reset to default wheel logo")

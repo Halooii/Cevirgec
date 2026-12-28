@@ -1250,6 +1250,12 @@ namespace Cevirgec
             }
         }
 
+        public void RefreshOpenSettings()
+        {
+            if (_settingsForm != null && !_settingsForm.IsDisposed)
+                _settingsForm.RefreshFromSettings();
+        }
+
         public void OpenSettings()
         {
             ShowMainWindow();

@@ -683,6 +683,9 @@ namespace Cevirgec
             Add("Programı, yardımcı araçlarını, kısayollarını ve ayarlarını tamamen siler. Dönüştürdüğünüz dosyalara dokunulmaz.", "Removes the app, bundled tools, shortcuts, and settings completely. Your converted files are untouched.");
             Add("PPTX → görselde sadece içindeki fotoğrafları çıkar", "PPTX → images: extract embedded photos only");
             Add("Kapalı (varsayılan): arka plan temasıyla tam slayt. Açık: yalnızca slayt içindeki görseller.", "Off (default): full slide with background theme. On: embedded slide photos only.");
+            Add("Sunum → Görsel: Arka planla al", "PPTX → Images: With background");
+            Add("Sunum → Görsel: Arka planla al (Açık)", "PPTX → Images: With background (On)");
+            Add("Sunum → Görsel: Arka planla al (Sadece görseller)", "PPTX → Images: With background (Images only)");
             Add("Açılışta yeni güncellemeleri otomatik kontrol et", "Automatically check for updates on startup");
             Add("Güncelleme, Bakım & Sıfırlama", "Updates, Maintenance & Reset");
             Add("Güncellemeleri Denetle", "Check for Updates");

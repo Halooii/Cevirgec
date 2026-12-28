@@ -1247,6 +1247,13 @@ namespace Cevirgec
             _btnHubSync.Invalidate();
         }
 
+        public void RefreshFromSettings()
+        {
+            if (_loading || IsDisposed) return;
+            LoadStateToUi();
+            if (_wheelPreview != null && !_wheelPreview.IsDisposed) _wheelPreview.Invalidate();
+        }
+
         private void LoadStateToUi()
         {
             _loading = true;
