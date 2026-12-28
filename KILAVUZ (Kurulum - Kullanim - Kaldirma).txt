@@ -1,0 +1,268 @@
+========================================================================
+              ÇEVİRGEÇ — KURULUM, KULLANIM VE KALDIRMA KILAVUZU
+                  (Windows 10 & Windows 11 · Global Sürüm)
+========================================================================
+
+Çevirgeç; görsel, PDF, Word, Excel, PowerPoint, video, ses, YouTube ve
+klasör/ZIP işlemlerinizi tek bir hafif programda toplar. Dosyalarınızı
+hiçbir internet sitesine yüklemeden, tamamen kendi bilgisayarınızda
+güvenle ve çevrimdışı olarak çalıştırır.
+Bu yazılım tamamen şahsi ve bağımsız olarak geliştirilmiştir; herhangi
+bir kurum veya kamu kuruluşuyla hiçbir bağlantısı yoktur.
+
+------------------------------------------------------------------------
+ÖNEMLİ NOT:
+  1) İndirdiğiniz paket ZIP dosyası şeklinde ise, kurulumu başlatmadan
+     önce mutlaka dosyaları masaüstünde boş bir klasöre çıkartıp öyle
+     kurun. (ZIP penceresinin içinden doğrudan çalıştırmayın.)
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+1. KURULUM KILAVUZU
+------------------------------------------------------------------------
+
+Gereksinim: Windows 10 veya Windows 11 (64-bit, ek kurulum gerekmez).
+
+A) Tek Dosya Kurulum Sihirbazı (Önerilen — Sıfır CMD, Tüm Araçlar Dahil):
+   1. Eğer paket ZIP dosyasındaysa önce tüm dosyaları bir klasöre çıkartın.
+   2. "Cevirgec-Kurulum.exe" dosyasına çift tıklayın.
+   3. Kurulum dilini (Türkçe veya English) seçin, Lisans ve Kullanım
+      Sözleşmesini okuyup kabul edin.
+   4. İsterseniz Masaüstü kısayolu ve Windows açılışında otomatik
+      başlatma seçeneklerini işaretleyip "Kur" düğmesine basın.
+   5. Tüm yardımcı araçlar (FFmpeg, ImageMagick, qpdf, yt-dlp) kurulumun
+      içinde hazır gelir; ek indirme veya siyah komut (CMD) ekranı
+      açılmadan saniyeler içinde kurulum tamamlanır.
+
+B) Geliştirici / Alternatif Kurulum (Kaynak klasörden):
+   - Kaynak dosyalarla çalışıyorsanız "Kurulum-Basit.cmd" ile kurabilir
+     veya doğrudan "Cevirgec.exe" dosyasını çalıştırabilirsiniz.
+
+Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
+   İlk çalıştırmada Windows "Kişisel bilgisayarınız korundu" uyarısı
+   gösterirse "Ek bilgi" -> "Yine de çalıştır" seçeneğine tıklamanız
+   yeterlidir. Program açık kaynaklıdır ve sisteminize zarar vermez.
+
+------------------------------------------------------------------------
+2. KULLANIM KILAVUZU
+------------------------------------------------------------------------
+
+2.1) Dosya Dönüştürme (Ana Pencere):
+   - Dönüştürmek istediğiniz dosya veya klasörleri pencereye sürükleyip
+     bırakın (veya alttaki "Dosya ekle" / "Klasör ekle" düğmesini kullanın).
+   - Sağdaki "Hedef biçim" listesinden istediğiniz türü seçin:
+     PNG, JPG, WEBP, BMP, TIFF, GIF, ICO, PDF, PPTX, MP4, MP3, WAV,
+     Tek PDF, ZIP, Video küçült, Arka planı sil.
+   - Sağ paneldeki hızlı seçenekler:
+     * PDF -> PPTX aktarım modu: "Birebir (sayfa görselleri — kaymaz)"
+       veya "Düzenlenebilir metin (LibreOffice)".
+     * Kalite (1 - 100) ve En büyük genişlik (0 = orijinal koru).
+     * Fotoğraf bilgisini (EXIF) temizle.
+     * Kayıt klasörü: Varsayılan olarak dosyanın kendi klasörüne kaydeder;
+       "Seç…" ile sabit klasör belirleyebilir veya "Aynı klasör"e dönebilirsiniz.
+     * "Aynı anda işlem (0 = oto)": İşlemci yükünü kendiniz sınırlayabilirsiniz.
+     * "Sıra": Otomatik, ada göre, tarihe göre veya özel sıra.
+   - Dosya Adlandırma:
+     * Tek dosya dönüştürürken otomatik kendi adıyla kaydedilir.
+     * Birden fazla dosya dönüştürürken (Tek PDF, PPTX sunumu, toplu
+       dönüştürme veya ZIP) açılan pencerede istediğiniz ortak adı
+       kendiniz yazabilir ya da boş bırakarak orijinal adları koruyabilirsiniz.
+
+2.2) Klasörleri ve Her Türlü Dosyayı ZIP Yapma & ZIP Çıkarma:
+   - Herhangi bir klasörü veya istediğiniz herhangi bir dosyayı ZIP
+     arşivine çevirebilirsiniz.
+   - Ana pencerede dosya/klasörü ekleyip hedef biçimi "zip" seçin ve
+     "Dönüştür"e basın; ya da doğrudan yüzen çarkın üzerine sürükleyip
+     "ZIP" halkasına bırakın.
+   - Bir ".zip" dosyasını çarkın üzerine bırakırsanız "Klasöre çıkar"
+     seçeneğiyle Zip Slip ve dosya adı güvenlik korumalı olarak güvenle
+     klasöre çıkarabilirsiniz.
+
+2.3) Yüzen Balon, Hızlı Çark ve Sağ Tık Sekmeleri:
+   - Masaüstünde duran "Yüzen balon" her zaman elinizin altındadır:
+     * Sol tuşla tutup ekranın istediğiniz köşesine taşıyabilirsiniz.
+     * Çift tıklayarak ana pencereyi açabilirsiniz.
+     * Üzerine dosya/klasör sürüklediğinizde çark açılır; istediğiniz
+       dilime bırakmanız dönüştürme için yeterlidir.
+   - Hızlı Kısayol: Dosya Gezgini'nde veya Masaüstünde bir dosyayı
+     "Ctrl + Sol Tık" ile sürüklediğinizde çark anında farenizin
+     yanında açılır.
+   - Balon Sağ Tık Menüsü (Hızlı Ayar Sekmeleri):
+     Balona sağ tıklayarak Ayarlar'ı açmadan doğrudan şunları değiştirebilirsiniz:
+     * Çark logosu seç (Resim veya 15 sn Video Döngüsü) / Varsayılana dön
+     * Çerçeveyi göster / gizle ve Çark şekli (Yuvarlak, Kare, Altıgen,
+       Kalp, Elmas, Yıldız, Sekizgen, Kalkan)
+     * Uygulama teması, Çark teması, Menü yazı boyutu ve Logo uyumu
+     * Balon boyutu (60 px – 200 px)
+     * Çark logo boyutu: Varsayılan olarak "Balonla aynı (Varsayılan)"
+       seçilidir (çark açıldığında ortadaki logo balonla birebir aynı
+       boyutta kalır); isterseniz buradan çarkın orta logosu için
+       bağımsız piksel boyutu (48 px – 200 px) seçebilirsiniz.
+     * Görünürlük (%40 – %100)
+     * Balonu gizle / Ana pencereyi aç / Tamamen kapat.
+   - 15 Saniyelik Videolu Çark Logosu:
+     Herhangi bir video dosyasını seçtiğinizde ilk 15 saniyesi hem kapalı
+     balonda hem açık çarkın ortasında akıcı döngü olarak oynar.
+
+2.4) YouTube HD MP4 / MP3 İndirme:
+   - Üst sekmeden "YouTube İndir (HD MP4 / MP3)" bölümüne geçin.
+   - YouTube bağlantısını yapıştırdığınız anda videonun kapağı ve başlığı
+     otomatik olarak ön izlemede görünür.
+   - "Biçim / Kalite" listesinden Full HD 1080p, HD 720p, En Yüksek HD
+     (2K/4K) MP4 veya 320 / 192 kbps MP3 (kapaklı) seçin.
+   - "Klasör Seç…" ile hedef klasörü belirleyip "HD İndir"e basın.
+
+2.5) Sayfa Kırpma & Düzenleme (PDF / PowerPoint / Word):
+   - Ana penceredeki "Sayfa Kırp" düğmesine tıklayın (veya bir belgeyi
+     çarkın "Sayfa kırp" dilimine bırakın).
+   - PDF, PPTX ve DOCX dosyalarının sayfalarını canlı ön izleyip tek tek
+     veya aralık/tek/çift/tersine seçerek aynı formatta, PDF, PPTX, DOCX
+     ya da PNG/JPG/WEBP görsel olarak topluca çıkarabilirsiniz.
+
+2.6) PDF, Word, PPTX ve PNG Birleştirme:
+   - Üstteki "Birleştir" düğmesine tıklayın.
+   - PDF + Word + PPTX + PNG dosyalarını tek PDF'de birleştirebilir,
+     PPTX + PNG sunumlarını veya Word + PNG belgelerini tek dosyada
+     toplayabilirsiniz.
+   - "Slaytları Önizle" ile sayfaları inceleyip "Özel Sıra…" penceresinde
+     sürükle-bırak ile sıralamayı dilediğiniz gibi değiştirebilirsiniz.
+
+2.7) Stüdyo (Düzenleme Atölyesi):
+   - Üstteki "Stüdyo" düğmesine tıklayın (veya listedeki dosyaya çift tıklayın).
+   - Resim: Hazır sosyal medya/vesikalık ölçüleri, "Orijinal ölçü",
+     renk filtreleri (Siyah-Beyaz, Canlı, Sıcak, Soğuk, Bulanık),
+     döndürme ve fareyle sürüklenebilir yazı/logo ekleme.
+   - Video: Kesme, ses kaldırma/MP3 ayırma, 9:16 Reels / 1:1 / 16:9
+     kırpma, hızlandırma (2x), yavaşlatma (0,5x), GIF yapma, kare alma,
+     video birleştirme ve tek tıkla "15 sn Çark Logosu Yap".
+   - Ses: Sessizlik silme, ses dengeleme, gürültü azaltma, kesme,
+     hızlandırma, +6 dB ses yükseltme ve yumuşak giriş/çıkış (Fade).
+   - Yapay Zekâ: İstediğiniz düzenlemeyi yazarak ayarları otomatik doldurun.
+
+2.8) AI Resim Doğrulama:
+   - Üstteki "AI Doğrula" düğmesine tıklayıp bir fotoğraf seçerek
+     görselin yapay zekâ üretimi olup olmadığına dair teknik analiz alın.
+
+2.9) Ayarlar Penceresi (Tüm Sekmeler ve Detaylı Ayarlar):
+   Ana penceredeki "Ayarlar" düğmesine bastığınızda 4 kategori ve sağda
+   canlı açık çark / kapalı balon / sağ tık menü ön izlemesi açılır:
+
+   A) Tema Ayarları:
+      * Uygulama teması: Hazır temalar (Gece/Mint, Okyanus, Mor, Zümrüt,
+        Açık Gündüz vb.) veya kendi özel Arka Plan / Vurgu renkleriniz.
+      * Dil / Language: Türkçe (varsayılan) veya English — yeniden
+        başlatma gerekmeden tüm pencere ve menülerde anında değişir.
+      * Menü yazı boyutu: Küçük, Normal veya Büyük (sağ tık menüleri için).
+      * Tema değişince şekil/renk uyumu seçeneği.
+
+   B) Çark & Balon:
+      * Balon Logosu (Görsel / 15 sn Video) Seç ve Varsayılan Logoya Dön
+        (pencereye doğrudan resim/video sürükleyip de bırakabilirsiniz).
+      * Balon boyutu (36 – 280 px): Kapalı yüzen balonun piksel çapı.
+      * Çark iç logosu (36 – 280 px) & "Balonla eşit": Varsayılan olarak
+        balon boyutuyla birebir eşittir. İsterseniz açık çarkın orta
+        logosunu balondan bağımsız büyütebilir veya küçültebilir, tek
+        tıkla "Balonla eşit" diyerek yeniden eşitleyebilirsiniz.
+      * Görünürlük (%35 – %100) ve Logo uyumu (Otomatik, Tema tonu,
+        Hafif uyum, Orijinal).
+      * Balon şekli (8 farklı şekil), Çerçeveyi göster/gizle, Çerçeve
+        stili (Gradient, Düz, Çift, Kesik, Parlak/Glow, Çerçevesiz),
+        Çerçeve kalınlığı (0 – 12 px) ve Çerçeve rengi.
+      * Yüzen Çark & Balon Renk Teması: Uygulama temasıyla değiş, Ayrı /
+        Özel renk (Arka Plan, Halka 1, Halka 2 + hazır balon temaları)
+        veya Logo resminden otomatik renk çıkar.
+
+   C) Çark Özellikleri:
+      * Görsel, Belge (PDF/Office), Video/Ses ve ZIP/Klasör dosyalarını
+        çarka sürüklediğinizde hangi seçeneklerin görüneceğini tek tek
+        işaretleyip sadeleştirebilirsiniz ("Tümünü Seç" / "Sadece Temel").
+      * Sağdaki ön izleme dosya türü seçici ile çarkın o dosya türünde
+        nasıl görüneceğini anında görebilirsiniz.
+
+   D) Genel & Sistem:
+      * Yüzen balonu masaüstünde göster / gizle.
+      * Ctrl + Sol Tık sürükleme kısayolunu etkinleştir / kapat.
+      * Windows açılışında otomatik başlat.
+      * Açılışta yeni güncellemeleri otomatik kontrol et ve "Güncellemeleri
+        Denetle" düğmesi (GitHub Releases üzerinden yeni sürüm bildirimi).
+      * RAM tasarruf modu (düşük bellek kullanımı): Dönüştürme hızı ve
+        kalitesini korur; boşta iken ön izleme, animasyon ve önbellekleri
+        kısarak RAM kullanımını en düşük düzeyde tutar.
+      * PPTX -> görselde sadece içindeki fotoğrafları çıkar: Varsayılan
+        olarak kapalıdır (PowerPoint slaytları arka plan temasıyla tam
+        slayt olarak dönüştürülür). Açarsanız yalnızca slaytların içindeki
+        fotoğraflar çıkarılır.
+      * Tam ekran oyun koruması (ana pencerede): Tam ekran oyun açılınca
+        program otomatik duraklatılır, çıkınca kaldığı yerden devam eder.
+      * "Balonu Ekrana Ortala": Çift monitör kapatıldığında ekran dışında
+        kalan balonu tek tıkla ana ekrana geri getirir.
+      * "Tüm Ayarları Varsayılana Dön": Tüm tema, boyut, logo, dil ve
+        çark ayarlarını tek tıkla fabrika varsayılanlarına döndürür.
+      * "Çevirgeç'i Bilgisayardan Tamamen Kaldır": İstediğiniz zaman
+        doğrudan Ayarlar ekranından programı, tüm araçlarını,
+        kısayollarını ve ayarlarını tek tıkla (kendi dönüştürdüğünüz
+        dosyalara dokunmadan) tamamen kaldırabilirsiniz.
+
+   Not: Ana pencereyi "X" ile kapattığınızda program görev çubuğundaki
+   tepsi simgesine iner. Tamamen kapatmak için ana penceredeki, balon
+   sağ tık menüsündeki veya tepsi simgesindeki "Tamamen kapat" seçeneğini
+   kullanabilirsiniz.
+
+2.10) Güncellemeler (Otomatik ve Elle Kontrol):
+   - Çevirgeç, açılışta arka planda resmi GitHub sürüm sayfasını
+     (https://github.com/Halooii/Cevirgec/releases) sessizce kontrol
+     eder; yeni bir sürüm yayınlandıysa yenilik listesiyle birlikte
+     bildirim gösterir.
+   - İstediğiniz zaman Ayarlar -> Genel & Sistem -> "Güncellemeleri
+     Denetle" düğmesinden veya görev çubuğu tepsi simgesine sağ tıklayıp
+     "Güncellemeleri denetle…" diyerek elle kontrol edebilirsiniz.
+   - Otomatik kontrolü istemiyorsanız Ayarlar -> Genel & Sistem altındaki
+     "Açılışta yeni güncellemeleri otomatik kontrol et" kutusunu
+     kapatabilirsiniz.
+   - Güncelleme kurulduğunda mevcut tema, balon logosu, çark ayarları
+     ve yardımcı araçlarınız aynen korunur; kişisel dosyalarınıza
+     dokunulmaz.
+
+------------------------------------------------------------------------
+3. KALDIRMA KILAVUZU (BEĞENMEZSENİZ)
+------------------------------------------------------------------------
+
+Çevirgeç'i bilgisayarınızdan tamamen ve iz bırakmadan kaldırmak çok
+kolaydır. Dönüştürdüğünüz veya indirdiğiniz kişisel dosyalarınıza
+KESİNLİKLE dokunulmaz.
+
+A) Uygulama İçinden Tek Tıkla Kaldırma (En Kolay Yol):
+   1. Çevirgeç -> Ayarlar -> Genel & Sistem sekmesine girin.
+   2. En alttaki "Çevirgeç'i Bilgisayardan Tamamen Kaldır" düğmesine
+      tıklayıp onaylayın.
+   3. Program, tüm yardımcı araçlar, kısayollar, kayıt defteri girdisi
+      ve ayarlar tamamen silinir; dönüştürdüğünüz dosyalara dokunulmaz.
+
+B) Standart Windows Kaldırma (Kurulum Sihirbazıyla Kurduysanız):
+   1. Windows Ayarlar -> Uygulamalar -> Yüklü Uygulamalar (veya Başlat
+      Menüsü -> Çevirgeç -> "Çevirgeç'i Kaldır") seçeneğine tıklayın.
+   2. Kaldırma sihirbazını onaylayın; program, tüm araçlar ve kısayollar
+      CMD ekranı açılmadan temizce silinir.
+   3. Sonda kişisel ayarlarınızın (%APPDATA%\Cevirgec) silinip
+      silinmeyeceği sorulur; tamamen temizlemek için "Evet" deyin.
+
+C) Alternatif Temizleme Betiği (Kaynak klasörden kurduysanız):
+   1. Klasördeki "Tamamen-Kaldir.cmd" dosyasına çift tıklayıp "E" ile
+      onaylayın.
+
+D) Elle Kaldırma (İsterseniz):
+   1. Balona veya tepsi simgesine sağ tıklayıp "Tamamen kapat" deyin.
+   2. Kurulu klasörleri silin:
+      - C:\Program Files\Cevirgec (veya %LOCALAPPDATA%\Programs\Cevirgec)
+      - %APPDATA%\Cevirgec
+   3. Masaüstündeki "Çevirgeç" kısayolunu silin.
+
+------------------------------------------------------------------------
+NOTLAR:
+  1. İndirdiğiniz paket ZIP dosyası şeklinde ise, kurulum yapmadan önce
+     dosyaları klasöre çıkartıp öyle kurun.
+  2. Umarım Çevirgeç işinizi görmüştür. Ç.
+------------------------------------------------------------------------
+========================================================================
+Umarım Çevirgeç işinizi görmüştür. Ç.
+========================================================================

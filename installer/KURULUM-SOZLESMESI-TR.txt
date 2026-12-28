@@ -1,0 +1,78 @@
+﻿ÇEVİRGEÇ — LİSANS VE KULLANIM SÖZLEŞMESİ
+======================================================================
+Sürüm: 3.5 (Windows 10 / 11 Global) | Telif Hakkı (c) 2026 Ç.
+
+Lütfen Çevirgeç yazılımını kurmadan önce aşağıdaki lisans ve kullanım
+koşullarını dikkatlice okuyunuz. Kuruluma devam ederek bu koşulları
+kabul etmiş sayılırsınız.
+
+0. BAĞIMSIZ ŞAHSİ YAZILIM BİLDİRİMİ
+Çevirgeç tamamen şahsi olarak geliştirilmiş bağımsız bir yazılımdır.
+Herhangi bir kamu kurumu, üniversite, şirket veya özel kuruluş ile
+hiçbir bağlantısı, ortaklığı ya da resmi ilişkisi bulunmamaktadır.
+
+1. YAZILIM LİSANSI (MIT LİSANSI)
+Çevirgeç ("Yazılım"), MIT Lisansı kapsamında ücretsiz ve açık kaynaklı
+olarak sunulmaktadır. Telif hakkı bildirimi ve bu izin bildirimi
+korunduğu sürece yazılımı ücretsiz olarak kullanabilir, kopyalayabilir
+ve paylaşabilirsiniz.
+
+2. GARANTİ REDDİ ("OLDUĞU GİBİ")
+YAZILIM "OLDUĞU GİBİ" (AS IS), AÇIK VEYA ZIMNİ HİÇBİR GARANTİ
+OLMAKSIZIN SUNULUR. YAZILIMIN KULLANIMINDAN DOĞABİLECEK VERİ KAYBI,
+DOĞRUDAN VEYA DOLAYLI ZARARLARDAN YAZILIM GELİŞTİRİCİSİ SORUMLU
+TUTULAMAZ. ÖNEMLİ DOSYALARINIZIN YEDEĞİNİ ALMANIZ ÖNERİLİR.
+
+3. TELİF HAKKI VE MEDYA / YOUTUBE İNDİRME SORUMLULUĞU
+Çevirgeç içindeki dosya dönüştürme, belge işleme ve YouTube / medya
+indirme araçları yalnızca kullanıcının kendi oluşturduğu, kullanım
+iznine sahip olduğu veya telifsiz (Creative Commons / kamu malı)
+içeriklerle kişisel kullanım amacıyla sunulmuştur.
+
+Üçüncü taraf platformların kullanım şartlarına ve yürürlükteki telif
+hakkı yasalarına uymak tamamen kullanıcının kendi sorumluluğundadır.
+Geliştirici, yazılımın telif hakkıyla korunan içeriklerin izinsiz
+indirilmesi veya dağıtılması amacıyla kullanılmasından sorumlu değildir.
+
+4. BALON VE ÇARK ÖZEL RESİM / VİDEO LOGOSU SORUMLULUĞU
+Kullanıcının yüzen balon veya çark logosu olarak uygulamaya eklediği
+özel fotoğraf, görsel, GIF veya 15 saniyelik video dosyalarının telif
+hakları, içerik uygunluğu, üçüncü kişi hakları ve yasal sorumluluğu
+tamamen kullanıcının kendisine aittir. Bu görsel ve videolar yalnızca
+kullanıcının kendi bilgisayarında yerel olarak işlenir; herhangi bir
+sunucuya yüklenmez veya paylaşılmaz.
+
+5. YAPAY ZEKÂ (AI) ÖZELLİKLERİ VE HARİCİ SERVİSLER
+• AI Resim Doğrulama özelliği teknik ve istatistiksel bir ön analiz
+  sunar; %100 kesin veya hukuki/adli kanıt niteliği taşımaz.
+• Stüdyo içindeki harici Yapay Zekâ araçlarına kendi API anahtarını
+  giren kullanıcılar, ilgili sağlayıcının (Gemini, OpenAI, Claude vb.)
+  kullanım şartlarına ve ücretlendirmesine tabidir. Çevirgeç bu
+  anahtarları kendi sunucularına aktarmaz.
+
+6. ÜÇÜNCÜ TARAF AÇIK KAYNAK ARAÇLAR
+Bu çevrimdışı kurulum paketi, dönüştürme işlemlerini yerel ve hızlı
+şekilde gerçekleştirmek için aşağıdaki bağımsız açık kaynak araçları
+"tools" klasöründe barındırır (ayrıntılar: UCUNCU-TARAF-LISANSLARI.txt):
+  • FFmpeg / FFprobe — GNU GPL v3 (https://ffmpeg.org)
+  • ImageMagick — ImageMagick License / Apache-2.0 uyumlu
+  • qpdf — Apache License 2.0 (https://github.com/qpdf/qpdf)
+  • yt-dlp — The Unlicense / Kamu Malı (https://github.com/yt-dlp/yt-dlp)
+
+7. GÜNCELLEME KONTROLÜ VE İNTERNET ERİŞİMİ
+• Çevirgeç, Ayarlar'daki "Açılışta yeni güncellemeleri otomatik kontrol
+  et" seçeneği açıkken yalnızca resmi GitHub Releases adresinden
+  (https://github.com/Halooii/Cevirgec) yeni sürüm numarasını salt
+  okunur olarak kontrol eder; hiçbir kişisel veri, dosya bilgisi veya
+  telemetri göndermez.
+• Güncelleme kontrolü istenildiği zaman Ayarlar'dan tamamen kapatılabilir.
+• Kullanıcı açıkça onay vermeden hiçbir güncelleme indirilmez veya
+  kurulmaz; güncelleme sırasında kullanıcı ayarları ve dosyaları korunur.
+
+8. GİZLİLİK VE KİŞİSEL DOSYA KORUMASI
+Çevirgeç yerel çalışan bir masaüstü uygulamasıdır. Dönüştürdüğünüz
+dosyaları hiçbir sunucuya yüklemez, telemetri veya kişisel veri
+toplamaz. Programı kaldırdığınızda dönüştürdüğünüz veya indirdiğiniz
+kendi dosyalarınıza kesinlikle dokunulmaz.
+
+Umarım Çevirgeç ihtiyacınızı giderir. Ç.

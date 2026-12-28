@@ -1,0 +1,38 @@
+Üçüncü Taraf Bileşen ve Lisans Bildirimleri
+==============================================
+
+Çevirgeç uygulamasının kendi kaynak kodları MIT Lisansı ile dağıtılır (bkz. LISANS.txt).
+Çevirgeç, aşağıdaki açık kaynaklı harici komut satırı araçlarını ayrı süreçler
+(Process.Start) olarak çalıştırır; bu araçlar kendi lisanslarına tabidir ve
+kurulum paketiyle birlikte "tools" klasörü altında sunulmaktadır:
+
+1. FFmpeg / FFprobe (sürüm 9.1 essentials build - www.gyan.dev)
+   - Web / Kaynak Kod: https://ffmpeg.org/download.html | https://www.gyan.dev/ffmpeg/builds/
+   - Lisans: GNU General Public License v3 (GPL v3)
+   - Lisans Metni: https://www.gnu.org/licenses/gpl-3.0.txt
+   - Kullanım: Video ve ses dönüştürme, kesme, birleştirme, MP3 -> MP4, 15 sn çark videosu.
+   - Not: FFmpeg, Çevirgeç'ten bağımsız bir yürütülebilir dosya (ffmpeg.exe / ffprobe.exe)
+     olarak dağıtılır ve kaynak kodları yukarıdaki resmi adreslerden temin edilebilir.
+
+2. ImageMagick
+   - Web / Kaynak Kod: https://imagemagick.org
+   - Lisans: ImageMagick License (Apache-2.0 uyumlu)
+   - Lisans Metni: https://imagemagick.org/script/license.php
+   - Kullanım: Görsel biçim dönüştürme, boyutlandırma, düzenleme ve görsellerden PDF oluşturma.
+
+3. qpdf
+   - Web / Kaynak Kod: https://github.com/qpdf/qpdf
+   - Lisans: Apache License 2.0
+   - Lisans Metni: https://www.apache.org/licenses/LICENSE-2.0
+   - Kullanım: Kayıpsız PDF sayfa okuma, kırpma ve PDF birleştirme.
+
+4. yt-dlp
+   - Web / Kaynak Kod: https://github.com/yt-dlp/yt-dlp
+   - Lisans: The Unlicense (Kamu Malı / Public Domain)
+   - Kullanım: İzinli / kişisel medya bağlantılarından MP4 ve MP3 aktarma.
+
+5. İsteğe Bağlı / Sistem Bileşenleri (Pakete Dahil Değildir)
+   - Microsoft Office / LibreOffice: Yalnızca kullanıcının bilgisayarında kuruluysa
+     Office dönüşümleri için çağrılır; Çevirgeç paketine dahil değildir.
+   - rembg (MIT Lisansı, https://github.com/danielgatis/rembg): Yalnızca kullanıcı
+     tarafından ayrıca kurulursa yapay zekâ arka plan silme için kullanılır.

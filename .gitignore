@@ -1,0 +1,7 @@
+# Derlenmiş yürütülebilir dosyalar ve kurulum paketleri (GitHub Releases üzerinden dağıtılır)
+*.exe
+*.tmp
+*.log
+
+# Üçüncü taraf büyük ikili araçlar (GitHub 100 MB commit sınırı nedeniyle repoya eklenmez)
+tools/
