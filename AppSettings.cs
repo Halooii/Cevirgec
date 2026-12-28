@@ -1433,6 +1433,152 @@ namespace Cevirgec
             return path.StartsWith("/halooii/cevirgec/", StringComparison.Ordinal);
         }
 
+        public static bool IsSafeGitHubDownloadHost(string rawUrl)
+        {
+            if (string.IsNullOrWhiteSpace(rawUrl)) return false;
+            Uri u;
+            if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out u)) return false;
+            if (!string.Equals(u.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+            string host = (u.Host ?? "").ToLowerInvariant();
+            if (host == "github.com" || host == "www.github.com")
+                return (u.AbsolutePath ?? "").ToLowerInvariant().StartsWith("/halooii/cevirgec/", StringComparison.Ordinal);
+            return host == "objects.githubusercontent.com" ||
+                   host == "release-assets.githubusercontent.com" ||
+                   host == "github-releases.githubusercontent.com";
+        }
+
+        public static string DownloadUpdateSync(
+            string initialUrl,
+            string versionTag,
+            Action<int, long, long> onProgress,
+            Func<bool> isCancelled)
+        {
+            if (!IsSafeReleaseUrl(initialUrl))
+                throw new Exception("Yalnızca resmi Halooii/Cevirgec güncelleme bağlantısına izin verilir.");
+
+            AppTools.EnableSecureTls();
+            string curUrl = initialUrl.Trim();
+            System.Net.HttpWebResponse finalResp = null;
+
+            try
+            {
+                for (int hop = 0; hop < 6; hop++)
+                {
+                    if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
+                    if (!IsSafeGitHubDownloadHost(curUrl))
+                        throw new Exception("Güvenilmeyen yönlendirme adresi engellendi.");
+
+                    System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(curUrl);
+                    req.Method = "GET";
+                    req.Timeout = 20000;
+                    req.ReadWriteTimeout = 30000;
+                    req.AllowAutoRedirect = false;
+                    req.UserAgent = "Cevirgec/" + GetCurrentVersionText();
+
+                    System.Net.HttpWebResponse resp = (System.Net.HttpWebResponse)req.GetResponse();
+                    int code = (int)resp.StatusCode;
+                    if (code >= 300 && code < 400)
+                    {
+                        string loc = resp.Headers["Location"];
+                        resp.Close();
+                        if (string.IsNullOrWhiteSpace(loc)) throw new Exception("Geçersiz yönlendirme yanıtı.");
+                        Uri nextUri;
+                        if (!Uri.TryCreate(new Uri(curUrl), loc, out nextUri))
+                            throw new Exception("Geçersiz yönlendirme bağlantısı.");
+                        curUrl = nextUri.AbsoluteUri;
+                        continue;
+                    }
+                    if (code != 200)
+                    {
+                        resp.Close();
+                        throw new Exception("İndirme sunucusu hata döndürdü: HTTP " + code);
+                    }
+                    finalResp = resp;
+                    break;
+                }
+
+                if (finalResp == null)
+                    throw new Exception("Çok fazla yönlendirme nedeniyle indirme durduruldu.");
+
+                const long maxAllowedBytes = 200L * 1024L * 1024L;
+                long totalLen = finalResp.ContentLength;
+                if (totalLen > maxAllowedBytes)
+                    throw new Exception("Güncelleme dosyası beklenen boyut sınırını (200 MB) aşıyor.");
+
+                string safeTag = System.Text.RegularExpressions.Regex.Replace(versionTag ?? "yeni", @"[^0-9A-Za-z._-]", "");
+                if (string.IsNullOrWhiteSpace(safeTag)) safeTag = "yeni";
+                string targetFile = Path.Combine(Path.GetTempPath(), "Cevirgec-Guncelleme-" + safeTag + ".exe");
+                string partFile = targetFile + ".part";
+                if (File.Exists(partFile)) { try { File.Delete(partFile); } catch { } }
+
+                long downloaded = 0;
+                byte[] header = new byte[2];
+                int headerRead = 0;
+
+                using (Stream rs = finalResp.GetResponseStream())
+                using (FileStream fs = new FileStream(partFile, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    byte[] buf = new byte[65536];
+                    int read;
+                    int lastPct = -1;
+                    while ((read = rs.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        if (isCancelled != null && isCancelled())
+                            throw new OperationCanceledException();
+
+                        if (headerRead < 2)
+                        {
+                            int take = Math.Min(2 - headerRead, read);
+                            Array.Copy(buf, 0, header, headerRead, take);
+                            headerRead += take;
+                        }
+
+                        downloaded += read;
+                        if (downloaded > maxAllowedBytes)
+                            throw new Exception("Güncelleme dosyası boyut sınırını (200 MB) aşıyor.");
+
+                        fs.Write(buf, 0, read);
+
+                        if (onProgress != null)
+                        {
+                            int pct = (totalLen > 0) ? (int)Math.Min(100, (downloaded * 100L) / totalLen) : 0;
+                            if (pct != lastPct || totalLen <= 0)
+                            {
+                                lastPct = pct;
+                                onProgress(pct, downloaded, totalLen);
+                            }
+                        }
+                    }
+                }
+
+                if (downloaded < 200L * 1024L || headerRead < 2 || header[0] != (byte)'M' || header[1] != (byte)'Z')
+                {
+                    try { File.Delete(partFile); } catch { }
+                    throw new Exception("İndirilen dosya geçerli bir Windows kurulum paketi değil.");
+                }
+
+                if (File.Exists(targetFile)) { try { File.Delete(targetFile); } catch { } }
+                File.Move(partFile, targetFile);
+                return targetFile;
+            }
+            catch
+            {
+                try
+                {
+                    string safeTag = System.Text.RegularExpressions.Regex.Replace(versionTag ?? "yeni", @"[^0-9A-Za-z._-]", "");
+                    if (string.IsNullOrWhiteSpace(safeTag)) safeTag = "yeni";
+                    string partFile = Path.Combine(Path.GetTempPath(), "Cevirgec-Guncelleme-" + safeTag + ".exe.part");
+                    if (File.Exists(partFile)) File.Delete(partFile);
+                }
+                catch { }
+                throw;
+            }
+            finally
+            {
+                if (finalResp != null) { try { finalResp.Close(); } catch { } }
+            }
+        }
+
         public static UpdateCheckResult CheckSync()
         {
             UpdateCheckResult res = new UpdateCheckResult();

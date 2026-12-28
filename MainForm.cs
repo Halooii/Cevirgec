@@ -1095,8 +1095,8 @@ namespace Cevirgec
                 msg.Append("\n\n").Append(L.T("Yenilikler:\n", "What's new:\n")).Append(res.ReleaseNotes);
             }
             msg.Append("\n\n").Append(L.T(
-                "Şimdi indirmek ister misiniz? İnen dosyaya çift tıkladığınızda tüm ayarlarınız ve araçlarınız korunarak güncellenir.",
-                "Would you like to download it now? Double-clicking the downloaded file updates in-place while preserving all your settings and tools."));
+                "Şimdi otomatik olarak indirip güncellemek ister misiniz? Tüm ayarlarınız ve araçlarınız korunur, işlem bitince Çevirgeç yeniden açılır.",
+                "Would you like to automatically download and install the update now? All your settings and tools are preserved, and Cevirgec will relaunch automatically."));
 
             DialogResult dr = DarkUi.ShowMessage(ownerForm, msg.ToString(),
                 L.T("Yeni Güncelleme Hazır", "Update Available"),
@@ -1105,7 +1105,148 @@ namespace Cevirgec
             if (dr == DialogResult.Yes)
             {
                 string targetUrl = AppUpdater.IsSafeReleaseUrl(res.DownloadUrl) ? res.DownloadUrl : AppUpdater.ReleasesPageUrl;
-                try { Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true }); } catch { }
+                if (targetUrl.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    DownloadAndInstallUpdate(res, targetUrl, ownerForm);
+                else
+                    try { Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true }); } catch { }
+            }
+        }
+
+        private void DownloadAndInstallUpdate(UpdateCheckResult res, string downloadUrl, Form ownerForm)
+        {
+            bool cancelled = false;
+            string downloadedFile = null;
+            Exception downloadErr = null;
+
+            using (Form dlg = new Form())
+            {
+                dlg.Text = L.T("Çevirgeç Güncelleniyor", "Updating Cevirgec");
+                dlg.ClientSize = new Size(430, 146);
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.StartPosition = (ownerForm != null && ownerForm.Visible) ? FormStartPosition.CenterParent : FormStartPosition.CenterScreen;
+                dlg.BackColor = DarkUi.Bg;
+                dlg.ForeColor = DarkUi.Text;
+                dlg.Font = new Font("Segoe UI", 9.2f);
+                if (Icon != null) dlg.Icon = Icon;
+
+                Label lblInfo = new Label
+                {
+                    Text = string.Format(L.T("Çevirgeç v{0} indiriliyor…", "Downloading Cevirgec v{0}…"), res.LatestVersion),
+                    Bounds = new Rectangle(18, 16, 394, 22),
+                    ForeColor = DarkUi.Text,
+                    BackColor = DarkUi.Bg
+                };
+                ProgressBar bar = new ProgressBar
+                {
+                    Bounds = new Rectangle(18, 48, 394, 22),
+                    Minimum = 0,
+                    Maximum = 100,
+                    Value = 0,
+                    Style = ProgressBarStyle.Continuous
+                };
+                Label lblDetail = new Label
+                {
+                    Text = L.T("GitHub sunucusuna bağlanılıyor…", "Connecting to GitHub…"),
+                    Bounds = new Rectangle(18, 76, 280, 20),
+                    ForeColor = DarkUi.Muted,
+                    BackColor = DarkUi.Bg,
+                    Font = new Font("Segoe UI", 8.3f)
+                };
+                Button btnCancel = new Button
+                {
+                    Text = L.T("İptal", "Cancel"),
+                    Bounds = new Rectangle(322, 102, 90, 28),
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = DarkUi.Surface,
+                    ForeColor = DarkUi.Text
+                };
+                btnCancel.FlatAppearance.BorderColor = DarkUi.Border;
+                btnCancel.Click += delegate { cancelled = true; btnCancel.Enabled = false; };
+
+                dlg.Controls.Add(lblInfo);
+                dlg.Controls.Add(bar);
+                dlg.Controls.Add(lblDetail);
+                dlg.Controls.Add(btnCancel);
+
+                dlg.Shown += delegate
+                {
+                    NativeMethods.ApplyDarkTitleBar(dlg.Handle);
+                    Task.Run(delegate
+                    {
+                        try
+                        {
+                            downloadedFile = AppUpdater.DownloadUpdateSync(
+                                downloadUrl,
+                                res.LatestVersion,
+                                delegate(int pct, long doneBytes, long totalBytes)
+                                {
+                                    if (dlg.IsDisposed || !dlg.IsHandleCreated) return;
+                                    try
+                                    {
+                                        dlg.BeginInvoke(new Action(delegate
+                                        {
+                                            if (dlg.IsDisposed) return;
+                                            bar.Value = Math.Max(0, Math.Min(100, pct));
+                                            if (totalBytes > 0)
+                                                lblDetail.Text = string.Format("%{0}  ·  {1:F1} / {2:F1} MB", pct, doneBytes / 1048576.0, totalBytes / 1048576.0);
+                                            else
+                                                lblDetail.Text = string.Format("{0:F1} MB", doneBytes / 1048576.0);
+                                        }));
+                                    }
+                                    catch { }
+                                },
+                                delegate { return cancelled; });
+                        }
+                        catch (Exception ex) { downloadErr = ex; }
+                        finally
+                        {
+                            if (!dlg.IsDisposed && dlg.IsHandleCreated)
+                            {
+                                try { dlg.BeginInvoke(new Action(delegate { if (!dlg.IsDisposed) dlg.Close(); })); }
+                                catch { }
+                            }
+                        }
+                    });
+                };
+
+                dlg.FormClosing += delegate { cancelled = true; };
+                dlg.ShowDialog(ownerForm);
+            }
+
+            if (downloadErr is OperationCanceledException) return;
+            if (downloadErr != null || string.IsNullOrEmpty(downloadedFile) || !File.Exists(downloadedFile))
+            {
+                DialogResult openWeb = DarkUi.ShowMessage(ownerForm,
+                    L.T("Otomatik indirme tamamlanamadı:\n", "Automatic download could not complete:\n") +
+                    (downloadErr != null ? downloadErr.Message : "") +
+                    L.T("\n\nGüncelleme sayfasını tarayıcıda açmak ister misiniz?", "\n\nWould you like to open the download page in your browser?"),
+                    L.T("Güncelleme", "Update"),
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (openWeb == DialogResult.Yes)
+                    try { Process.Start(new ProcessStartInfo(AppUpdater.IsSafeReleaseUrl(res.ReleasePageUrl) ? res.ReleasePageUrl : AppUpdater.ReleasesPageUrl) { UseShellExecute = true }); } catch { }
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = downloadedFile,
+                    Arguments = "/SILENT /NORESTART",
+                    UseShellExecute = true
+                });
+                QuitApplication();
+            }
+            catch (Exception ex)
+            {
+                DarkUi.ShowMessage(ownerForm,
+                    L.T("Güncelleme kurulumu başlatılamadı:\n", "Could not start the update installer:\n") + ex.Message,
+                    L.T("Güncelleme", "Update"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
         }
 

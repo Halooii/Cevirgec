@@ -73,7 +73,7 @@ Source: "KURULUM-SOZLESMESI-TR.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "KURULUM-SOZLESMESI-EN.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall runasoriginaluser; Check: ShouldAutoLaunch
 
 [Code]
 const
@@ -117,4 +117,19 @@ end;
 procedure CurPageChanged(CurPageID: Integer);
 begin
   ApplyAppIconToWindow(WizardForm.Handle);
+end;
+
+function ShouldAutoLaunch: Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  for I := 1 to ParamCount do
+  begin
+    if CompareText(ParamStr(I), '/VERYSILENT') = 0 then
+    begin
+      Result := False;
+      Exit;
+    end;
+  end;
 end;
