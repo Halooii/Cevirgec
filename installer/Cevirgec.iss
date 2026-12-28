@@ -2,7 +2,7 @@
 ; Sıfır CMD penceresi, koyu tema uyumlu arayüz, lisans kabul ekranı, tüm araçlar dahil.
 
 #define AppName "Çevirgeç"
-#define AppVersion "3.5.0"
+#define AppVersion "3.5.1"
 #define AppPublisher "Ç. (Bağımsız Geliştirici)"
 #define AppExeName "Cevirgec.exe"
 
@@ -43,11 +43,11 @@ DisableProgramGroupPage=yes
 ShowLanguageDialog=auto
 
 ; Sürüm Bilgisi (Windows Özellikler > Ayrıntılar)
-VersionInfoVersion=3.5.0.0
+VersionInfoVersion=3.5.1.0
 VersionInfoCompany={#AppPublisher}
-VersionInfoDescription=Çevirgeç v3.5 Çevrimdışı Kurulum Sihirbazı (FFmpeg, ImageMagick, qpdf, yt-dlp dahil)
+VersionInfoDescription=Çevirgeç v3.5.1 Çevrimdışı Kurulum Sihirbazı (FFmpeg, ImageMagick, qpdf, yt-dlp dahil)
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion=3.5.0
+VersionInfoProductVersion=3.5.1
 VersionInfoCopyright=Copyright (c) 2026 Ç. - MIT Lisansı
 
 [Languages]

@@ -3,7 +3,7 @@
 ; logo, lisans ve kılavuzu saniyeler içinde günceller; tüm kullanıcı ayarları korunur.
 
 #define AppName "Çevirgeç"
-#define AppVersion "3.5.0"
+#define AppVersion "3.5.1"
 #define AppPublisher "Ç. (Bağımsız Geliştirici)"
 #define AppExeName "Cevirgec.exe"
 
@@ -41,11 +41,11 @@ DisableProgramGroupPage=yes
 DisableDirPage=auto
 ShowLanguageDialog=auto
 
-VersionInfoVersion=3.5.0.0
+VersionInfoVersion=3.5.1.0
 VersionInfoCompany={#AppPublisher}
-VersionInfoDescription=Çevirgeç Hızlı Güncelleme Paketi
+VersionInfoDescription=Çevirgeç v3.5.1 Hızlı Güncelleme Paketi
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion=3.5.0
+VersionInfoProductVersion=3.5.1
 VersionInfoCopyright=Copyright (c) 2026 Ç. - MIT Lisansı
 
 [Languages]
@@ -107,6 +107,20 @@ begin
   hSmall := LoadImageW(hMod, 'MAINICON', IMAGE_ICON, smW, smH, 0);
   if hBig <> 0 then SendMessage(Wnd, WM_SETICON, ICON_BIG, hBig);
   if hSmall <> 0 then SendMessage(Wnd, WM_SETICON, ICON_SMALL, hSmall);
+end;
+
+function InitializeSetup(): Boolean;
+var
+  WaitCount: Integer;
+begin
+  // Uygulama ici otomatik guncellemeden baslatildiysa Cevirgec.exe'nin kapanmasini bekle
+  WaitCount := 0;
+  while CheckForMutexes('Local\CevirgecTekKopya') and (WaitCount < 30) do
+  begin
+    Sleep(200);
+    WaitCount := WaitCount + 1;
+  end;
+  Result := True;
 end;
 
 procedure InitializeWizard();
