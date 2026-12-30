@@ -889,7 +889,7 @@ namespace Cevirgec
                 string ext = Path.GetExtension(sourcePath).ToLowerInvariant();
                 string uz = targetExt.ToLowerInvariant();
 
-                if ((ext == ".docx" || ext == ".doc" || ext == ".rtf") && uz == "pdf") program = "WINWORD";
+                if (((ext == ".docx" || ext == ".doc" || ext == ".rtf") && uz == "pdf") || (ext == ".pdf" && uz == "docx")) program = "WINWORD";
                 else if ((ext == ".xlsx" || ext == ".xls" || ext == ".csv") && uz == "pdf") program = "EXCEL";
                 else if ((ext == ".pptx" || ext == ".ppt") && (uz == "pdf" || uz == "png" || uz == "jpg" || uz == "pngslides")) program = "POWERPNT";
                 else throw new Exception("Bu dönüştürme desteklenmiyor.");
@@ -922,7 +922,15 @@ namespace Cevirgec
                     app.DisplayAlerts = 0;
                     app.AutomationSecurity = 3; // Makrolar güvenlik için zorla devre dışı
                     doc = app.Documents.Open(copyPath, false, true, false, "-");
-                    ExportWordDocumentToPdf(doc, outputPath);
+                    if (uz == "docx")
+                    {
+                        try { doc.SaveAs2(outputPath, 16); } // wdFormatXMLDocument = 16
+                        catch { doc.SaveAs(outputPath, 16); }
+                    }
+                    else
+                    {
+                        ExportWordDocumentToPdf(doc, outputPath);
+                    }
                 }
                 else if (program == "EXCEL")
                 {
@@ -1344,7 +1352,7 @@ namespace Cevirgec
                 }
             }
 
-            throw new Exception("PDF birleştirme/kırpma için qpdf bulunamadı.\nKlasördeki 'Araclari-Kur.cmd' dosyasını çalıştırarak kurabilirsiniz.");
+            throw new Exception("PDF birleştirme/kırpma için qpdf bulunamadı.\nLütfen Çevirgeç'i resmi kurulum paketi (Cevirgec-Kurulum.exe) ile yeniden kurun.");
         }
 
         public static void MergePdfsLossless(List<MergeSpecItem> items, string outputPath)

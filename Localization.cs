@@ -616,6 +616,9 @@ namespace Cevirgec
             Add("Çevirgeç — Sayfa Kırpma & Düzenleme (PDF / PowerPoint / Word)", "Cevirgec — Page Cropping & Extraction (PDF / PowerPoint / Word)");
             Add("Sayfa Kırpma & Düzenleme", "Page Cropping & Extraction");
             Add("PDF, PowerPoint ve Word dosyalarından istediğiniz sayfaları ön izleyip seçerek aynı formatta, PDF, PPTX, DOCX veya görsel olarak topluca çıkarın.", "Preview and select pages from PDF, PowerPoint and Word files, and batch export in the same format, PDF, PPTX, DOCX or images.");
+            Add("PDF, PowerPoint ve Word dosyalarından çıkarmak istediğiniz sayfaları yazın veya işaretleyin (örn: 1-6 silinir, 7, 8… kalır).", "Enter or check the pages to remove from PDF, PowerPoint, and Word files (e.g. 1-6 removed, 7, 8… kept).");
+            Add("2) Çıkarılacak (silinecek) sayfalar (örn: 1-6):", "2) Pages to remove (e.g. 1-6):");
+            Add("Seçilenleri çıkar (kalanları kaydet)", "Remove selected (keep remaining)");
             Add("Belge Ekle", "Add Docs");
             Add("Belgeler (Toplu İşlem)", "Documents (Batch)");
             Add("Sayfa / Slayt Seçimi", "Page / Slide Selection");
@@ -688,9 +691,21 @@ namespace Cevirgec
             Add("Sunum → Görsel: Arka planla al (Sadece görseller)", "PPTX → Images: With background (Images only)");
             Add("Açılışta yeni güncellemeleri otomatik kontrol et", "Automatically check for updates on startup");
             Add("Güncelleme, Bakım & Sıfırlama", "Updates, Maintenance & Reset");
+            Add("Güncelleme, Rehber & Bakım", "Updates, Guide & Maintenance");
             Add("Güncellemeleri Denetle", "Check for Updates");
             Add("Güncellemeleri denetle…", "Check for updates…");
+            Add("Güncelleme Notları", "Release Notes");
+            Add("Güncelleme notları…", "Release notes…");
             Add("Güncelleme Kontrolü", "Update Check");
+            Add("Düzenlenebilir PDF", "Editable PDF");
+            Add("Word (DOCX)", "Word (DOCX)");
+            Add("PDF küçült", "Compress PDF");
+            Add("PDF şifrele", "Encrypt PDF");
+            Add("Metni kopyala", "Copy text");
+            Add("Açılışta yardımcı rehberi göster", "Show welcome guide on startup");
+            Add("Yardımcı Rehberi Aç", "Open Welcome Guide");
+            Add("Yardımcı Rehber…", "Welcome Guide…");
+            Add("? Rehber", "? Guide");
         }
     }
 }

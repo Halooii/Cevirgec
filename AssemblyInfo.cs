@@ -6,6 +6,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("Çevirgeç")]
 [assembly: AssemblyCompany("Ç. (Bağımsız Geliştirici)")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Ç. - MIT Lisansı")]
-[assembly: AssemblyVersion("3.5.1.0")]
-[assembly: AssemblyFileVersion("3.5.1.0")]
+[assembly: AssemblyVersion("3.6.0.0")]
+[assembly: AssemblyFileVersion("3.6.0.0")]
 [assembly: ComVisible(false)]

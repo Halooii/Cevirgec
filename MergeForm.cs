@@ -2619,7 +2619,7 @@ namespace Cevirgec
             if (_pdfEntries.Count == 0) { DarkUi.ShowMessage("Önce dosya ekleyin.", "Çevirgeç"); return; }
             if (string.IsNullOrEmpty(AppTools.Qpdf))
             {
-                DarkUi.ShowMessage("Kayıpsız PDF birleştirme için qpdf bulunamadı.\nKlasördeki 'Araclari-Kur.cmd' dosyasını çalıştırın.", "Çevirgeç");
+                DarkUi.ShowMessage("Kayıpsız PDF birleştirme için qpdf bulunamadı.\nLütfen Çevirgeç'i resmi kurulum paketiyle (Cevirgec-Kurulum.exe) yeniden kurun.", "Çevirgeç");
                 return;
             }
             // Geçersiz aralık varsa uyar

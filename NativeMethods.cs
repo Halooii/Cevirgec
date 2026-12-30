@@ -97,6 +97,9 @@ namespace Cevirgec
                 int useDark = isDark ? 1 : 0;
                 if (DwmSetWindowAttribute(handle, 20, ref useDark, sizeof(int)) != 0)
                     DwmSetWindowAttribute(handle, 19, ref useDark, sizeof(int));
+                // Windows 10'da canli tema gecisinde baslik cubugunun aninda yenilenmesini sagla
+                SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | 0x0004 | SWP_NOACTIVATE | 0x0020);
             }
             catch { }
         }

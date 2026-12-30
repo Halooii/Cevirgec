@@ -111,8 +111,8 @@ namespace Cevirgec
                 {
                     DarkUi.ShowMessage(
                         L.T(
-                            "ImageMagick bulunamadı.\n\nWindows 10 ve Windows 11 sistemlerde gerekli araçları tek tıkla kurmak için klasördeki 'Araclari-Kur.cmd' dosyasını çalıştırın.",
-                            "ImageMagick was not found.\n\nRun 'Araclari-Kur.cmd' in the application folder to install required tools on Windows 10 / 11."),
+                            "ImageMagick bulunamadı.\n\nLütfen Çevirgeç'i resmi kurulum sihirbazı (Cevirgec-Kurulum.exe) ile yeniden kurun.",
+                            "ImageMagick was not found.\n\nPlease reinstall Cevirgec using the official installer (Cevirgec-Kurulum.exe)."),
                         "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 0;
                 }

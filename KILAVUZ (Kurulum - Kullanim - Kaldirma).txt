@@ -1,6 +1,6 @@
 ========================================================================
-              ÇEVİRGEÇ — KURULUM, KULLANIM VE KALDIRMA KILAVUZU
-                  (Windows 10 & Windows 11 · Global Sürüm)
+           ÇEVİRGEÇ — KURULUM, KULLANIM VE KALDIRMA KILAVUZU
+               (Windows 10 & Windows 11 · Global Sürüm)
 ========================================================================
 
 Çevirgeç; görsel, PDF, Word, Excel, PowerPoint, video, ses, YouTube ve
@@ -23,8 +23,8 @@ bir kurum veya kamu kuruluşuyla hiçbir bağlantısı yoktur.
 
 Gereksinim: Windows 10 veya Windows 11 (64-bit, ek kurulum gerekmez).
 
-A) Tek Dosya Kurulum Sihirbazı (Önerilen — Sıfır CMD, Tüm Araçlar Dahil):
-   1. Eğer paket ZIP dosyasındaysa önce tüm dosyaları bir klasöre çıkartın.
+A) Tek Dosya Kurulum Sihirbazı (Önerilen — Sıfır CMD, Araçlar Dahil):
+   1. Paket ZIP dosyasındaysa önce tüm dosyaları bir klasöre çıkartın.
    2. "Cevirgec-Kurulum.exe" dosyasına çift tıklayın.
    3. Kurulum dilini (Türkçe veya English) seçin, Lisans ve Kullanım
       Sözleşmesini okuyup kabul edin.
@@ -49,24 +49,25 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
 
 2.1) Dosya Dönüştürme (Ana Pencere):
    - Dönüştürmek istediğiniz dosya veya klasörleri pencereye sürükleyip
-     bırakın (veya alttaki "Dosya ekle" / "Klasör ekle" düğmesini kullanın).
+     bırakın (veya "Dosya ekle" / "Klasör ekle" düğmesini kullanın).
    - Sağdaki "Hedef biçim" listesinden istediğiniz türü seçin:
-     PNG, JPG, WEBP, BMP, TIFF, GIF, ICO, PDF, PPTX, MP4, MP3, WAV,
-     Tek PDF, ZIP, Video küçült, Arka planı sil.
+     PNG, JPG, WEBP, BMP, TIFF, GIF, ICO, PDF, Düzenlenebilir PDF,
+     Tek PDF, DOCX (Word), PPTX, PDF küçült, PDF şifrele, Metni kopyala,
+     MP4, MP3, WAV, ZIP, Video küçült, Arka planı sil.
    - Sağ paneldeki hızlı seçenekler:
      * PDF -> PPTX aktarım modu: "Birebir (sayfa görselleri — kaymaz)"
        veya "Düzenlenebilir metin (LibreOffice)".
      * Kalite (1 - 100) ve En büyük genişlik (0 = orijinal koru).
      * Fotoğraf bilgisini (EXIF) temizle.
-     * Kayıt klasörü: Varsayılan olarak dosyanın kendi klasörüne kaydeder;
-       "Seç…" ile sabit klasör belirleyebilir veya "Aynı klasör"e dönebilirsiniz.
-     * "Aynı anda işlem (0 = oto)": İşlemci yükünü kendiniz sınırlayabilirsiniz.
-     * "Sıra": Otomatik, ada göre, tarihe göre veya özel sıra.
+     * Kayıt klasörü: Varsayılan olarak dosyanın kendi klasörüne yazar;
+       "Seç…" ile sabit klasör seçin veya "Aynı klasör"e dönün.
+     * "Aynı anda işlem (0 = oto)": İşlemci yükünü sınırlayabilirsiniz.
+     * "Sıra": Otomatik, ada göre, tarihe göre veya eklediğiniz sırayla.
    - Dosya Adlandırma:
      * Tek dosya dönüştürürken otomatik kendi adıyla kaydedilir.
      * Birden fazla dosya dönüştürürken (Tek PDF, PPTX sunumu, toplu
        dönüştürme veya ZIP) açılan pencerede istediğiniz ortak adı
-       kendiniz yazabilir ya da boş bırakarak orijinal adları koruyabilirsiniz.
+       yazabilir ya da boş bırakarak orijinal adları koruyabilirsiniz.
 
 2.2) Klasörleri ve Her Türlü Dosyayı ZIP Yapma & ZIP Çıkarma:
    - Herhangi bir klasörü veya istediğiniz herhangi bir dosyayı ZIP
@@ -88,8 +89,8 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
      "Ctrl + Sol Tık" ile sürüklediğinizde çark anında farenizin
      yanında açılır.
    - Balon Sağ Tık Menüsü (Hızlı Ayar Sekmeleri):
-     Balona sağ tıklayarak Ayarlar'ı açmadan doğrudan şunları değiştirebilirsiniz:
-     * Çark logosu seç (Resim veya 15 sn Video Döngüsü) / Varsayılana dön
+     Balona sağ tıklayarak Ayarlar'ı açmadan doğrudan şunları yönetin:
+     * Çark logosu (Resim / 15 sn Video Döngüsü) / Varsayılana dön
      * Çerçeveyi göster / gizle ve Çark şekli (Yuvarlak, Kare, Altıgen,
        Kalp, Elmas, Yıldız, Sekizgen, Kalkan)
      * Uygulama teması, Çark teması, Menü yazı boyutu ve Logo uyumu
@@ -99,14 +100,25 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
        boyutta kalır); isterseniz buradan çarkın orta logosu için
        bağımsız piksel boyutu (48 px – 200 px) seçebilirsiniz.
      * Görünürlük (%40 – %100)
+     * Sunum -> Görsel: Arka planla al (Açık / Sadece görseller):
+       PowerPoint sunumlarını görsele çevirirken arka plan temasıyla
+       tam slayt mı yoksa yalnızca slayt içindeki görsellerin mi
+       çıkarılacağını balondan tek tıkla açıp kapatabilirsiniz.
      * Balonu gizle / Ana pencereyi aç / Tamamen kapat.
+   - Çark Varsayılanları ve Özelleştirme:
+     * Çarkı sade ve rahat okunur tutmak için görsellerde varsayılan
+       olarak "Tek PDF" yerine "Düzenlenebilir PDF" bulunur.
+     * "Tek PDF", "Word (DOCX)", "PDF küçült", "PDF şifrele" ve
+       "Metni kopyala" gibi ek araçlar ana pencerede her zaman hazırdır;
+       isterseniz Ayarlar -> Çark Özellikleri'nden tek tıkla çarka da
+       ekleyebilirsiniz.
    - 15 Saniyelik Videolu Çark Logosu:
-     Herhangi bir video dosyasını seçtiğinizde ilk 15 saniyesi hem kapalı
-     balonda hem açık çarkın ortasında akıcı döngü olarak oynar.
+     Bir video dosyası seçtiğinizde ilk 15 saniyesi hem kapalı balonda
+     hem açık çarkın ortasında akıcı döngü olarak oynar.
 
 2.4) YouTube HD MP4 / MP3 İndirme:
    - Üst sekmeden "YouTube İndir (HD MP4 / MP3)" bölümüne geçin.
-   - YouTube bağlantısını yapıştırdığınız anda videonun kapağı ve başlığı
+   - YouTube bağlantısını yapıştırdığınızda video kapağı ve başlığı
      otomatik olarak ön izlemede görünür.
    - "Biçim / Kalite" listesinden Full HD 1080p, HD 720p, En Yüksek HD
      (2K/4K) MP4 veya 320 / 192 kbps MP3 (kapaklı) seçin.
@@ -115,20 +127,22 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
 2.5) Sayfa Kırpma & Düzenleme (PDF / PowerPoint / Word):
    - Ana penceredeki "Sayfa Kırp" düğmesine tıklayın (veya bir belgeyi
      çarkın "Sayfa kırp" dilimine bırakın).
-   - PDF, PPTX ve DOCX dosyalarının sayfalarını canlı ön izleyip tek tek
-     veya aralık/tek/çift/tersine seçerek aynı formatta, PDF, PPTX, DOCX
-     ya da PNG/JPG/WEBP görsel olarak topluca çıkarabilirsiniz.
+   - Varsayılan olarak "Seçilenleri çıkar (kalanları kaydet)" modu
+     açıktır: örneğin 1-6 yazdığınızda 1–6 arasındaki sayfalar silinir
+     ve 7, 8… sayfaları aynı formatta, PDF, PPTX, DOCX ya da PNG/JPG/
+     WEBP olarak kaydedilir. İsterseniz kutuyu kapatıp yalnızca
+     yazdığınız sayfaları da alabilirsiniz.
 
 2.6) PDF, Word, PPTX ve PNG Birleştirme:
    - Üstteki "Birleştir" düğmesine tıklayın.
    - PDF + Word + PPTX + PNG dosyalarını tek PDF'de birleştirebilir,
      PPTX + PNG sunumlarını veya Word + PNG belgelerini tek dosyada
      toplayabilirsiniz.
-   - "Slaytları Önizle" ile sayfaları inceleyip "Özel Sıra…" penceresinde
-     sürükle-bırak ile sıralamayı dilediğiniz gibi değiştirebilirsiniz.
+   - "Slaytları Önizle" ile sayfaları inceleyin, "Özel Sıra…" ekranında
+     sürükle-bırak ile sıralamayı dilediğiniz gibi değiştirin.
 
 2.7) Stüdyo (Düzenleme Atölyesi):
-   - Üstteki "Stüdyo" düğmesine tıklayın (veya listedeki dosyaya çift tıklayın).
+   - Üstteki "Stüdyo" düğmesine tıklayın (veya listede çift tıklayın).
    - Resim: Hazır sosyal medya/vesikalık ölçüleri, "Orijinal ölçü",
      renk filtreleri (Siyah-Beyaz, Canlı, Sıcak, Soğuk, Bulanık),
      döndürme ve fareyle sürüklenebilir yazı/logo ekleme.
@@ -137,13 +151,42 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
      video birleştirme ve tek tıkla "15 sn Çark Logosu Yap".
    - Ses: Sessizlik silme, ses dengeleme, gürültü azaltma, kesme,
      hızlandırma, +6 dB ses yükseltme ve yumuşak giriş/çıkış (Fade).
-   - Yapay Zekâ: İstediğiniz düzenlemeyi yazarak ayarları otomatik doldurun.
+   - Yapay Zekâ: İstediğiniz işlemi yazarak ayarları otomatik doldurun.
 
-2.8) AI Resim Doğrulama:
+2.8) Düzenlenebilir PDF (OCR), PDF -> Word, Küçült, Şifrele & Metin:
+   - Düzenlenebilir PDF (OCR): Görsellerden (ekran görüntüsü, taranmış
+     sayfa, fotoğraf) veya taranmış PDF'lerden Windows 10/11 yerleşik
+     OCR motoruyla yazıları seçilebilir, kopyalanabilir ve Ctrl+F ile
+     aranabilir PDF üretir (sıfır ek kurulum, Türkçe tam destekli).
+   - PDF -> Word (DOCX): PDF (veya görsel) dosyalarını Microsoft Word,
+     LibreOffice veya Windows OCR ile düzenlenebilir .docx belgesine
+     dönüştürür.
+   - PDF Küçült: E-posta veya sistem yükleme limitleri için PDF boyutunu
+     Dengeli, Maksimum veya Kayıpsız seçenekleriyle çevrimdışı düşürür.
+   - PDF Şifrele / Şifre Kaldır: AES-256 ile PDF'ye parola koyar veya
+     parolasını bildiğiniz PDF'nin şifresini kaldırır.
+   - Metni Kopyala (OCR): Görsel veya PDF içindeki yazıyı okuyup
+     otomatik olarak panoya (Ctrl+V) kopyalar ve isterseniz .TXT olarak
+     kaydetmenizi sağlar.
+
+2.9) İlk Kurulum Tema Seçimi ve Yardımcı Rehber:
+   - Çevirgeç ilk kez açıldığında 6 adımlık görsel rehber otomatik
+     açılır: 1. adımda 7 hazır temadan birini canlı olarak seçebilir
+     veya "Varsayılanla Devam Et" diyebilirsiniz.
+   - Rehber her zaman aktif temanıza (koyu veya açık) otomatik uyum
+     sağlar ve bittiğinde kapanır.
+   - İstediğiniz zaman ana ekrandaki "? Rehber" düğmesinden, görev
+     çubuğu tepsi menüsündeki "Yardımcı Rehber…" seçeneğinden veya
+     Ayarlar -> Genel & Sistem -> "Yardımcı Rehberi Aç" düğmesinden
+     tekrar açabilir; açılışta gösterilip gösterilmeyeceğini
+     "Açılışta yardımcı rehberi göster" kutusuyla değiştirebilirsiniz.
+
+2.10) AI Resim Doğrulama:
    - Üstteki "AI Doğrula" düğmesine tıklayıp bir fotoğraf seçerek
-     görselin yapay zekâ üretimi olup olmadığına dair teknik analiz alın.
+     görselin yapay zekâ üretimi olup olmadığına dair teknik analiz
+     alabilirsiniz.
 
-2.9) Ayarlar Penceresi (Tüm Sekmeler ve Detaylı Ayarlar):
+2.11) Ayarlar Penceresi (Tüm Sekmeler ve Detaylı Ayarlar):
    Ana penceredeki "Ayarlar" düğmesine bastığınızda 4 kategori ve sağda
    canlı açık çark / kapalı balon / sağ tık menü ön izlemesi açılır:
 
@@ -152,7 +195,7 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
         Açık Gündüz vb.) veya kendi özel Arka Plan / Vurgu renkleriniz.
       * Dil / Language: Türkçe (varsayılan) veya English — yeniden
         başlatma gerekmeden tüm pencere ve menülerde anında değişir.
-      * Menü yazı boyutu: Küçük, Normal veya Büyük (sağ tık menüleri için).
+      * Menü yazı boyutu: Kompakt, Normal veya Büyük (sağ tık menüleri).
       * Tema değişince şekil/renk uyumu seçeneği.
 
    B) Çark & Balon:
@@ -175,7 +218,7 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
    C) Çark Özellikleri:
       * Görsel, Belge (PDF/Office), Video/Ses ve ZIP/Klasör dosyalarını
         çarka sürüklediğinizde hangi seçeneklerin görüneceğini tek tek
-        işaretleyip sadeleştirebilirsiniz ("Tümünü Seç" / "Sadece Temel").
+        seçip sadeleştirebilirsiniz ("Tümünü Seç" / "Sadece Temel").
       * Sağdaki ön izleme dosya türü seçici ile çarkın o dosya türünde
         nasıl görüneceğini anında görebilirsiniz.
 
@@ -183,18 +226,19 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
       * Yüzen balonu masaüstünde göster / gizle.
       * Ctrl + Sol Tık sürükleme kısayolunu etkinleştir / kapat.
       * Windows açılışında otomatik başlat.
-      * Açılışta yeni güncellemeleri otomatik kontrol et ve "Güncellemeleri
-        Denetle" düğmesi (GitHub Releases üzerinden yeni sürüm bildirimi).
-      * RAM tasarruf modu (düşük bellek kullanımı): Dönüştürme hızı ve
-        kalitesini korur; boşta iken ön izleme, animasyon ve önbellekleri
-        kısarak RAM kullanımını en düşük düzeyde tutar.
+      * Açılışta yeni güncellemeleri otomatik kontrol et ve
+        "Güncellemeleri Denetle" (GitHub Releases üzerinden yeni sürümü
+        doğrudan uygulama içinden tek tıkla indirip kurar).
+      * Açılışta yardımcı rehberi göster / "Yardımcı Rehberi Aç".
+      * RAM tasarruf modu (düşük bellek kullanımı): Dönüştürme hızını
+        korur; boşta iken ön izleme, animasyon ve önbellekleri kısarak
+        RAM kullanımını en düşük düzeyde tutar.
       * PPTX -> görselde sadece içindeki fotoğrafları çıkar: Varsayılan
         olarak kapalıdır (PowerPoint slaytları arka plan temasıyla tam
-        slayt olarak dönüştürülür). Açarsanız yalnızca slaytların içindeki
-        fotoğraflar çıkarılır.
+        slayt olur). Açarsanız yalnızca slayt içindeki görseller çıkar.
       * Tam ekran oyun koruması (ana pencerede): Tam ekran oyun açılınca
-        program otomatik duraklatılır, çıkınca kaldığı yerden devam eder.
-      * "Balonu Ekrana Ortala": Çift monitör kapatıldığında ekran dışında
+        program otomatik duraklar, çıkınca kaldığı yerden devam eder.
+      * "Balonu Ekrana Ortala": Çift monitör kapatılınca ekran dışında
         kalan balonu tek tıkla ana ekrana geri getirir.
       * "Tüm Ayarları Varsayılana Dön": Tüm tema, boyut, logo, dil ve
         çark ayarlarını tek tıkla fabrika varsayılanlarına döndürür.
@@ -204,20 +248,20 @@ Not (Windows SmartScreen Uyarı Penceresi Çıkarsa):
         dosyalara dokunmadan) tamamen kaldırabilirsiniz.
 
    Not: Ana pencereyi "X" ile kapattığınızda program görev çubuğundaki
-   tepsi simgesine iner. Tamamen kapatmak için ana penceredeki, balon
-   sağ tık menüsündeki veya tepsi simgesindeki "Tamamen kapat" seçeneğini
-   kullanabilirsiniz.
+   tepsi simgesine iner. Tamamen kapatmak için ana pencere, balon sağ
+   tık menüsü veya tepsi simgesindeki "Tamamen kapat" öğesini seçin.
 
-2.10) Güncellemeler (Otomatik ve Elle Kontrol):
+2.12) Güncellemeler (Otomatik ve Elle Kontrol):
    - Çevirgeç, açılışta arka planda resmi GitHub sürüm sayfasını
      (https://github.com/Halooii/Cevirgec/releases) sessizce kontrol
      eder; yeni bir sürüm yayınlandıysa yenilik listesiyle birlikte
-     bildirim gösterir.
+     bildirim gösterir ve onaylarsanız tek tıkla uygulama içinden
+     indirip sessizce kurarak yeniden açar.
    - İstediğiniz zaman Ayarlar -> Genel & Sistem -> "Güncellemeleri
      Denetle" düğmesinden veya görev çubuğu tepsi simgesine sağ tıklayıp
      "Güncellemeleri denetle…" diyerek elle kontrol edebilirsiniz.
-   - Otomatik kontrolü istemiyorsanız Ayarlar -> Genel & Sistem altındaki
-     "Açılışta yeni güncellemeleri otomatik kontrol et" kutusunu
+   - Otomatik kontrolü kapatmak için Ayarlar -> Genel & Sistem altındaki
+     "Açılışta yeni güncellemeleri otomatik kontrol et" kutusunu açıp
      kapatabilirsiniz.
    - Güncelleme kurulduğunda mevcut tema, balon logosu, çark ayarları
      ve yardımcı araçlarınız aynen korunur; kişisel dosyalarınıza
@@ -253,7 +297,8 @@ C) Alternatif Temizleme Betiği (Kaynak klasörden kurduysanız):
 D) Elle Kaldırma (İsterseniz):
    1. Balona veya tepsi simgesine sağ tıklayıp "Tamamen kapat" deyin.
    2. Kurulu klasörleri silin:
-      - C:\Program Files\Cevirgec (veya %LOCALAPPDATA%\Programs\Cevirgec)
+      - C:\Program Files\Cevirgec
+      - %LOCALAPPDATA%\Programs\Cevirgec (varsa)
       - %APPDATA%\Cevirgec
    3. Masaüstündeki "Çevirgeç" kısayolunu silin.
 

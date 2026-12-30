@@ -50,8 +50,8 @@ namespace Cevirgec
         private ComboBox _cbPreviewExt;
 
         // 4) Genel & Sistem
-        private CheckBox _chkBalloon, _chkShortcut, _chkAutoStart, _chkAutoUpdate, _chkRamSaver, _chkPptxImagesOnly;
-        private Button _btnCheckUpdate, _btnCenterBalloon, _btnResetAll, _btnUninstall;
+        private CheckBox _chkBalloon, _chkShortcut, _chkAutoStart, _chkAutoUpdate, _chkRamSaver, _chkPptxImagesOnly, _chkShowGuide;
+        private Button _btnCheckUpdate, _btnReleaseNotes, _btnCenterBalloon, _btnOpenGuide, _btnResetAll, _btnUninstall;
 
         // Sag Canli On Izleme & Alt Bar
         private Panel _wheelPreview;
@@ -1007,26 +1007,27 @@ namespace Cevirgec
         // ==================== SAYFA 4: GENEL & SISTEM ====================
         private void BuildGeneralPage(Panel page)
         {
-            Panel cGen = MakeCard(page, 0, 0, 464, 248, "Genel Davranış & Başlangıç");
+            Panel cGen = MakeCard(page, 0, 0, 464, 272, "Genel Davranış & Başlangıç");
 
-            _chkBalloon = new CheckBox { Text = "Yüzen balonu masaüstünde göster", Bounds = new Rectangle(14, 32, 430, 22) };
-            _chkShortcut = new CheckBox { Text = "Ctrl + Sol Tık sürükleme kısayolunu etkinleştir", Bounds = new Rectangle(14, 58, 430, 22) };
-            _chkAutoStart = new CheckBox { Text = "Windows açılışında otomatik başlat", Bounds = new Rectangle(14, 84, 430, 22) };
-            _chkAutoUpdate = new CheckBox { Text = "Açılışta yeni güncellemeleri otomatik kontrol et", Bounds = new Rectangle(14, 110, 430, 22) };
-            _chkRamSaver = new CheckBox { Text = "RAM tasarruf modu (düşük bellek kullanımı)", Bounds = new Rectangle(14, 136, 430, 22) };
+            _chkBalloon = new CheckBox { Text = "Yüzen balonu masaüstünde göster", Bounds = new Rectangle(14, 30, 430, 22) };
+            _chkShortcut = new CheckBox { Text = "Ctrl + Sol Tık sürükleme kısayolunu etkinleştir", Bounds = new Rectangle(14, 54, 430, 22) };
+            _chkAutoStart = new CheckBox { Text = "Windows açılışında otomatik başlat", Bounds = new Rectangle(14, 78, 430, 22) };
+            _chkAutoUpdate = new CheckBox { Text = "Açılışta yeni güncellemeleri otomatik kontrol et", Bounds = new Rectangle(14, 102, 430, 22) };
+            _chkShowGuide = new CheckBox { Text = "Açılışta yardımcı rehberi göster", Bounds = new Rectangle(14, 126, 430, 22) };
+            _chkRamSaver = new CheckBox { Text = "RAM tasarruf modu (düşük bellek kullanımı)", Bounds = new Rectangle(14, 150, 430, 22) };
             cGen.Controls.Add(new Label
             {
                 Text = "Dönüştürme hızı korunur; ön izleme, video animasyonu ve önbellekler kısılarak RAM en aza indirilir.",
-                Bounds = new Rectangle(32, 158, 418, 18),
+                Bounds = new Rectangle(32, 172, 418, 18),
                 Font = new Font("Segoe UI", 7.8f),
                 Tag = "muted"
             });
 
-            _chkPptxImagesOnly = new CheckBox { Text = "PPTX → görselde sadece içindeki fotoğrafları çıkar", Bounds = new Rectangle(14, 182, 430, 22) };
+            _chkPptxImagesOnly = new CheckBox { Text = "PPTX → görselde sadece içindeki fotoğrafları çıkar", Bounds = new Rectangle(14, 196, 430, 22) };
             cGen.Controls.Add(new Label
             {
                 Text = "Kapalı (varsayılan): arka plan temasıyla tam slayt. Açık: yalnızca slayt içindeki görseller.",
-                Bounds = new Rectangle(32, 204, 418, 28),
+                Bounds = new Rectangle(32, 218, 418, 28),
                 Font = new Font("Segoe UI", 7.8f),
                 Tag = "muted"
             });
@@ -1042,6 +1043,12 @@ namespace Cevirgec
                 _settings.otoGuncelleme = _chkAutoUpdate.Checked;
                 _settings.Save();
             };
+            _chkShowGuide.CheckedChanged += delegate
+            {
+                if (_loading) return;
+                _settings.rehberGoruldu = !_chkShowGuide.Checked;
+                _settings.Save();
+            };
             _chkRamSaver.CheckedChanged += delegate { if (!_loading) _owner.SetRamSaverMode(_chkRamSaver.Checked); };
             _chkPptxImagesOnly.CheckedChanged += delegate
             {
@@ -1053,19 +1060,35 @@ namespace Cevirgec
             cGen.Controls.Add(_chkShortcut);
             cGen.Controls.Add(_chkAutoStart);
             cGen.Controls.Add(_chkAutoUpdate);
+            cGen.Controls.Add(_chkShowGuide);
             cGen.Controls.Add(_chkRamSaver);
             cGen.Controls.Add(_chkPptxImagesOnly);
 
-            Panel cTools = MakeCard(page, 0, 258, 464, 114, "Güncelleme, Bakım & Sıfırlama");
+            Panel cTools = MakeCard(page, 0, 280, 464, 138, "Güncelleme, Rehber & Bakım");
 
-            _btnCheckUpdate = MakeBtn(cTools, 12, 34, 212, 30, "Güncellemeleri Denetle");
+            _btnCheckUpdate = MakeBtn(cTools, 12, 32, 212, 28, "Güncellemeleri Denetle");
             _btnCheckUpdate.Click += delegate
             {
                 if (_owner != null && !_owner.IsDisposed)
                     _owner.CheckForUpdatesInteractive(this, _btnCheckUpdate);
             };
 
-            _btnCenterBalloon = MakeBtn(cTools, 236, 34, 214, 30, "Balonu Ekrana Ortala");
+            _btnReleaseNotes = MakeBtn(cTools, 236, 32, 214, 28, "Güncelleme Notları");
+            _btnReleaseNotes.Click += delegate
+            {
+                if (_owner != null && !_owner.IsDisposed)
+                    _owner.OpenReleaseNotes(this, false);
+            };
+
+            _btnOpenGuide = MakeBtn(cTools, 12, 66, 212, 28, "Yardımcı Rehberi Aç");
+            _btnOpenGuide.Click += delegate
+            {
+                if (_owner != null && !_owner.IsDisposed)
+                    _owner.OpenOnboardingGuide(this);
+                RefreshFromSettings();
+            };
+
+            _btnCenterBalloon = MakeBtn(cTools, 236, 66, 214, 28, "Balonu Ekrana Ortala");
             _btnCenterBalloon.Click += delegate
             {
                 if (_balloon != null && !_balloon.IsDisposed)
@@ -1075,10 +1098,10 @@ namespace Cevirgec
                 }
             };
 
-            _btnResetAll = MakeBtn(cTools, 12, 72, 438, 30, "Tüm Ayarları Varsayılana Dön");
+            _btnResetAll = MakeBtn(cTools, 12, 100, 438, 28, "Tüm Ayarları Varsayılana Dön");
             _btnResetAll.Click += delegate { ResetEverythingToDefaults(); };
 
-            Panel cUninstall = MakeCard(page, 0, 382, 464, 108, "Programı Bilgisayardan Kaldır");
+            Panel cUninstall = MakeCard(page, 0, 426, 464, 108, "Programı Bilgisayardan Kaldır");
             _btnUninstall = MakeBtn(cUninstall, 12, 32, 438, 30, "Çevirgeç'i Bilgisayardan Tamamen Kaldır");
             _btnUninstall.Click += delegate { UninstallApplicationCompletely(); };
             cUninstall.Controls.Add(new Label
@@ -1309,6 +1332,7 @@ namespace Cevirgec
                 _chkShortcut.Checked = _owner != null ? _owner.ShortcutEnabled : _settings.kisayolAcik;
                 _chkAutoStart.Checked = _settings.otoBaslat;
                 if (_chkAutoUpdate != null) _chkAutoUpdate.Checked = _settings.otoGuncelleme;
+                if (_chkShowGuide != null) _chkShowGuide.Checked = !_settings.rehberGoruldu;
                 if (_chkRamSaver != null) _chkRamSaver.Checked = _settings.ramTasarruf;
                 if (_chkPptxImagesOnly != null) _chkPptxImagesOnly.Checked = _settings.pptxSadeceGorsel;
                 if (_cbLanguage != null) _cbLanguage.SelectedIndex = string.Equals(_settings.dil, "en", StringComparison.OrdinalIgnoreCase) ? 1 : 0;

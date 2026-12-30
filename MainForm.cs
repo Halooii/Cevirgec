@@ -86,7 +86,7 @@ namespace Cevirgec
 
         // UI Controls
         private Panel _sectionBar, _contentHost, _panelConverter;
-        private Button _tabBtnConverter, _tabBtnYoutube;
+        private Button _tabBtnConverter, _tabBtnYoutube, _btnGuide;
         private Label _lblRamStatus;
         private int _activeSection; // 0 = Donusturucu, 1 = YouTube Indir
         private YouTubePanel _ytPanel;
@@ -147,6 +147,7 @@ namespace Cevirgec
         private string _lastOutputPath;
         private string _batchCustomName = "";
         private bool _startupUpdateChecked;
+        private bool _guidePromptShown;
 
         public bool ShortcutEnabled { get; private set; }
         public bool IsBusy { get { return _isBusy; } }
@@ -216,7 +217,32 @@ namespace Cevirgec
             Shown += delegate
             {
                 NativeMethods.ApplyDarkTitleBar(Handle);
-                BeginInvoke(new Action(delegate { NativeMethods.TrimWorkingSetLight(); UpdateRamPill(); }));
+                BeginInvoke(new Action(delegate
+                {
+                    NativeMethods.TrimWorkingSetLight();
+                    UpdateRamPill();
+                    if (_settings != null && !_guidePromptShown && Visible && !IsDisposed)
+                    {
+                        _guidePromptShown = true;
+                        string curVer = AppUpdater.GetCurrentVersionText();
+                        bool isUpgrade = AppSettings.HadExistingSettingsFileOnBoot &&
+                            !string.Equals(_settings.sonGorulenSurum ?? "", curVer, StringComparison.OrdinalIgnoreCase);
+
+                        if (isUpgrade)
+                        {
+                            _settings.sonGorulenSurum = curVer;
+                            _settings.rehberGoruldu = true;
+                            _settings.Save();
+                            OpenReleaseNotes(this, true);
+                        }
+                        else if (!_settings.rehberGoruldu)
+                        {
+                            _settings.sonGorulenSurum = curVer;
+                            _settings.Save();
+                            OpenOnboardingGuide(this);
+                        }
+                    }
+                }));
                 if (_settings != null && _settings.otoGuncelleme && !_startupUpdateChecked)
                 {
                     _startupUpdateChecked = true;
@@ -418,7 +444,11 @@ namespace Cevirgec
             };
             _tabBtnYoutube.Click += delegate { SelectMainSection(1); };
 
-            _lblRamStatus = AddCtrlTo<Label>(_sectionBar, 456, 7, 432, 22, "RAM: — MB  ·  Oyun Koruması: Açık", AnchorStyles.Top | AnchorStyles.Right);
+            _btnGuide = AddCtrlTo<Button>(_sectionBar, 450, 3, 86, 28, "? Rehber", AnchorStyles.Top | AnchorStyles.Left);
+            _btnGuide.Font = new Font("Segoe UI Semibold", 8.5f);
+            _btnGuide.Click += delegate { OpenOnboardingGuide(this); };
+
+            _lblRamStatus = AddCtrlTo<Label>(_sectionBar, 542, 7, 346, 22, "RAM: — MB  ·  Oyun Koruması: Açık", AnchorStyles.Top | AnchorStyles.Right);
             _lblRamStatus.TextAlign = ContentAlignment.MiddleRight;
             _lblRamStatus.ForeColor = _mutedColor;
             _lblRamStatus.Font = new Font("Segoe UI", 8.2f);
@@ -491,7 +521,9 @@ namespace Cevirgec
             _cbFormat = AddCtrlTo<DarkComboBox>(_panelConverter, 648, 24, 252, 28, "", AnchorStyles.Top | AnchorStyles.Right);
             _cbFormat.Items.AddRange(new object[] {
                 "png", "jpg", "webp", "bmp", "tiff", "gif", "ico", "jpeg",
-                "pdf", "pptx", "mp4", "mp3", "wav", "Tek PDF", "zip", "Video küçült", "Arka planı sil"
+                "pdf", "Düzenlenebilir PDF", "Tek PDF", "docx", "pptx",
+                "PDF küçült", "PDF şifrele", "Metni kopyala",
+                "mp4", "mp3", "wav", "zip", "Video küçült", "Arka planı sil"
             });
 
             AddCtrlTo<Label>(_panelConverter, 648, 60, 252, 18, "Kalite (jpg / webp)", AnchorStyles.Top | AnchorStyles.Right);
@@ -744,6 +776,8 @@ namespace Cevirgec
             tm.Items.Add("PDF / Word / PPTX / PNG Birleştir").Click += delegate { RunFromTray(delegate { OpenMerge(); }); };
             tm.Items.Add("Stüdyo").Click += delegate { RunFromTray(delegate { OpenStudio(); }); };
             tm.Items.Add("Tema & Çark Ayarları…").Click += delegate { RunFromTray(delegate { OpenSettings(); }); };
+            tm.Items.Add("Yardımcı Rehber…").Click += delegate { RunFromTray(delegate { ShowMainWindow(); OpenOnboardingGuide(this); }); };
+            tm.Items.Add("Güncelleme notları…").Click += delegate { RunFromTray(delegate { ShowMainWindow(); OpenReleaseNotes(this, false); }); };
             tm.Items.Add("Güncellemeleri denetle…").Click += delegate { RunFromTray(delegate { ShowMainWindow(); CheckForUpdatesInteractive(this); }); };
             tm.Items.Add(new ToolStripSeparator());
             tm.Items.Add("Çark logosu (Görsel / 15 sn Video)…").Click += delegate { RunFromTray(delegate { if (_balloon != null) _balloon.PickCustomLogoDialog(); }); };
@@ -1232,6 +1266,8 @@ namespace Cevirgec
 
             try
             {
+                if (res != null && !string.IsNullOrWhiteSpace(res.LatestVersion) && !string.IsNullOrWhiteSpace(res.ReleaseNotes))
+                    AppUpdater.SaveCachedReleaseNotes(res.LatestVersion, res.ReleaseNotes);
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = downloadedFile,
@@ -1248,6 +1284,37 @@ namespace Cevirgec
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
+        }
+
+        public void OpenReleaseNotes(Form ownerForm, bool isAfterUpdate)
+        {
+            Form host = (ownerForm != null && !ownerForm.IsDisposed) ? ownerForm : this;
+            bool openGuide = false;
+            try
+            {
+                using (ReleaseNotesForm dlg = new ReleaseNotesForm(isAfterUpdate))
+                {
+                    dlg.ShowDialog(host);
+                    openGuide = dlg.OpenGuideRequested;
+                }
+            }
+            catch { }
+            if (openGuide && !IsDisposed)
+                OpenOnboardingGuide(host);
+        }
+
+        public void OpenOnboardingGuide(Form ownerForm)
+        {
+            Form host = (ownerForm != null && !ownerForm.IsDisposed) ? ownerForm : this;
+            try
+            {
+                using (OnboardingForm dlg = new OnboardingForm(this, _settings))
+                {
+                    dlg.ShowDialog(host);
+                }
+            }
+            catch { }
+            RefreshOpenSettings();
         }
 
         public void RefreshOpenSettings()
@@ -2100,6 +2167,31 @@ namespace Cevirgec
                 ConvertToSinglePdf();
                 return;
             }
+            if (target == "Düzenlenebilir PDF")
+            {
+                ConvertToEditablePdfAsync();
+                return;
+            }
+            if (target == "docx")
+            {
+                ConvertToDocxAsync();
+                return;
+            }
+            if (target == "PDF küçült")
+            {
+                CompressPdfsAsync();
+                return;
+            }
+            if (target == "PDF şifrele")
+            {
+                EncryptOrDecryptPdfsAsync();
+                return;
+            }
+            if (target == "Metni kopyala")
+            {
+                CopyOcrTextAsync();
+                return;
+            }
             if (target == "zip")
             {
                 ConvertToZipAsync();
@@ -2143,6 +2235,476 @@ namespace Cevirgec
             SetControlsEnabled(false);
             AdvanceQueue();
             if (_isBusy) _queueTimer.Start();
+        }
+
+        private async void ConvertToEditablePdfAsync()
+        {
+            List<string> imgPaths = new List<string>();
+            List<ListViewItem> pdfRows = new List<ListViewItem>();
+            foreach (ListViewItem it in _list.Items)
+            {
+                string p = Convert.ToString(it.Tag);
+                if (string.IsNullOrEmpty(p) || !File.Exists(p)) continue;
+                string ext = Path.GetExtension(p).ToLowerInvariant();
+                if (AppTools.ImageExts.Contains(ext)) imgPaths.Add(p);
+                else if (ext == ".pdf") pdfRows.Add(it);
+            }
+
+            if (imgPaths.Count == 0 && pdfRows.Count == 0)
+            {
+                DarkUi.ShowMessage(this, L.T("Düzenlenebilir PDF (OCR) için listeye görsel (PNG/JPG/WEBP…) veya PDF ekleyin.", "Add images (PNG/JPG/WEBP…) or PDF files for Editable PDF (OCR)."), "Çevirgeç");
+                return;
+            }
+
+            if (!PdfOcrEngine.IsWinRtOcrAvailable())
+            {
+                DarkUi.ShowMessage(this, L.T("Windows yerleşik OCR dili bulunamadı; PDF görsel olarak oluşturulacak.", "Windows built-in OCR language was not found; PDF will be created without OCR text layer."), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            if (imgPaths.Count > 0 && pdfRows.Count == 0)
+            {
+                string first = imgPaths[0];
+                string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(first);
+                string baseName;
+                if (imgPaths.Count == 1)
+                {
+                    baseName = Path.GetFileNameWithoutExtension(first) + "_duzenlenebilir";
+                }
+                else
+                {
+                    bool cancelled;
+                    baseName = DarkUi.PromptOutputName(
+                        this,
+                        L.T("Düzenlenebilir PDF Adı", "Editable PDF Name"),
+                        string.Format(L.T("{0} görsel OCR ile tek düzenlenebilir PDF dosyasında birleştirilecek. Dosya adını yazın:", "{0} images will be combined into one OCR editable PDF. Enter the file name:"), imgPaths.Count),
+                        "Duzenlenebilir_PDF",
+                        "pdf",
+                        false,
+                        out cancelled);
+                    if (cancelled) return;
+                }
+
+                string outPdf = AppTools.UniquePath(dir, baseName, "pdf", null);
+                _isBusy = true;
+                SetControlsEnabled(false);
+                _progress.Maximum = 100;
+                _progress.Value = 20;
+                _lblSummary.Text = L.T("Düzenlenebilir PDF (OCR) hazırlanıyor…", "Building Editable PDF (OCR)…");
+                foreach (ListViewItem it in _list.Items) it.SubItems[2].Text = L.T("OCR…", "OCR…");
+
+                try
+                {
+                    int words = await Task.Run(delegate
+                    {
+                        return PdfOcrEngine.CreateSearchablePdfFromImages(imgPaths, outPdf, 88, 2400, true, delegate(string st)
+                        {
+                            try { if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(delegate { if (!IsDisposed) _lblSummary.Text = st; })); } catch { }
+                        }, delegate { return !_isBusy; });
+                    });
+                    if (IsDisposed) return;
+                    _progress.Value = 100;
+                    foreach (ListViewItem it in _list.Items) it.SubItems[2].Text = L.T("Tamam", "Done");
+                    _lastOutputPath = outPdf;
+                    _btnOpenLast.Enabled = true;
+                    _lblSummary.Text = L.T("%100 · Düzenlenebilir PDF hazır", "100% · Editable PDF ready");
+                    DarkUi.ShowMessage(this, string.Format(
+                        L.T("Düzenlenebilir (seçilebilir metinli) PDF hazır ({0} kelime tanındı):\n{1}", "Editable (searchable text) PDF ready ({0} words recognized):\n{1}"),
+                        words, outPdf), "Çevirgeç");
+                }
+                catch (OperationCanceledException)
+                {
+                    _lblSummary.Text = L.T("İptal edildi.", "Cancelled.");
+                }
+                catch (Exception ex)
+                {
+                    _lblSummary.Text = L.T("Hata.", "Error.");
+                    DarkUi.ShowMessage(this, L.T("Düzenlenebilir PDF oluşturulamadı:\n", "Could not create Editable PDF:\n") + ex.Message, "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    _isBusy = false;
+                    if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+                }
+                return;
+            }
+
+            // PDF dosyalarini OCR ile aranabilir/duzenlenebilir yap
+            _isBusy = true;
+            SetControlsEnabled(false);
+            _progress.Maximum = Math.Max(1, pdfRows.Count);
+            _progress.Value = 0;
+            int ok = 0;
+            int totalWords = 0;
+            List<string> errs = new List<string>();
+            try
+            {
+                for (int i = 0; i < pdfRows.Count; i++)
+                {
+                    if (!_isBusy) break;
+                    ListViewItem row = pdfRows[i];
+                    string src = Convert.ToString(row.Tag);
+                    string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(src);
+                    string outPdf = AppTools.UniquePath(dir, Path.GetFileNameWithoutExtension(src) + "_duzenlenebilir", "pdf", null);
+                    row.SubItems[2].Text = L.T("OCR işleniyor…", "Running OCR…");
+                    try
+                    {
+                        int w = await Task.Run(delegate
+                        {
+                            return PdfOcrEngine.MakePdfSearchable(src, outPdf, delegate(string st)
+                            {
+                                try { if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(delegate { if (!IsDisposed) { row.SubItems[2].Text = st; _lblSummary.Text = st; } })); } catch { }
+                            }, delegate { return !_isBusy; });
+                        });
+                        totalWords += w;
+                        ok++;
+                        _lastOutputPath = outPdf;
+                        _btnOpenLast.Enabled = true;
+                        row.SubItems[2].Text = L.T("Tamam", "Done");
+                    }
+                    catch (OperationCanceledException) { row.SubItems[2].Text = L.T("İptal edildi", "Cancelled"); break; }
+                    catch (Exception ex) { row.SubItems[2].Text = L.T("Hata", "Error"); row.ToolTipText = ex.Message; errs.Add(Path.GetFileName(src) + ": " + ex.Message); }
+                    _progress.Value = Math.Min(_progress.Maximum, i + 1);
+                }
+            }
+            finally
+            {
+                _isBusy = false;
+                if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+            }
+
+            if (errs.Count > 0)
+                DarkUi.ShowMessage(this, string.Format(L.T("Tamamlandı ({0}/{1}). Bazı hatalar:\n\n{2}", "Completed ({0}/{1}). Some errors:\n\n{2}"), ok, pdfRows.Count, string.Join("\n", errs.ToArray())), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (ok > 0)
+                DarkUi.ShowMessage(this, string.Format(L.T("Düzenlenebilir PDF hazır ({0} kelime tanındı):\n{1}", "Editable PDF ready ({0} words recognized):\n{1}"), totalWords, _lastOutputPath), "Çevirgeç");
+        }
+
+        private async void ConvertToDocxAsync()
+        {
+            List<ListViewItem> pdfRows = new List<ListViewItem>();
+            List<ListViewItem> imgRows = new List<ListViewItem>();
+            foreach (ListViewItem it in _list.Items)
+            {
+                string p = Convert.ToString(it.Tag);
+                if (string.IsNullOrEmpty(p) || !File.Exists(p)) continue;
+                string ext = Path.GetExtension(p).ToLowerInvariant();
+                if (ext == ".pdf") pdfRows.Add(it);
+                else if (AppTools.ImageExts.Contains(ext)) imgRows.Add(it);
+            }
+            if (pdfRows.Count == 0 && imgRows.Count == 0)
+            {
+                DarkUi.ShowMessage(this, L.T("Word (DOCX) dönüşümü için listeye PDF veya görsel ekleyin.", "Add PDF or image files for Word (DOCX) conversion."), "Çevirgeç");
+                return;
+            }
+
+            _isBusy = true;
+            SetControlsEnabled(false);
+            _progress.Maximum = Math.Max(1, pdfRows.Count + (imgRows.Count > 0 ? 1 : 0));
+            _progress.Value = 0;
+            int ok = 0;
+            string engineUsed = "";
+            List<string> errs = new List<string>();
+            try
+            {
+                for (int i = 0; i < pdfRows.Count; i++)
+                {
+                    if (!_isBusy) break;
+                    ListViewItem row = pdfRows[i];
+                    string src = Convert.ToString(row.Tag);
+                    string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(src);
+                    string outDocx = AppTools.UniquePath(dir, Path.GetFileNameWithoutExtension(src), "docx", null);
+                    row.SubItems[2].Text = L.T("DOCX hazırlanıyor…", "Building DOCX…");
+                    try
+                    {
+                        engineUsed = await Task.Run(delegate
+                        {
+                            return PdfOcrEngine.ConvertPdfToDocx(src, outDocx, delegate(string st)
+                            {
+                                try { if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(delegate { if (!IsDisposed) { row.SubItems[2].Text = st; _lblSummary.Text = st; } })); } catch { }
+                            }, delegate { return !_isBusy; });
+                        });
+                        ok++;
+                        _lastOutputPath = outDocx;
+                        _btnOpenLast.Enabled = true;
+                        row.SubItems[2].Text = L.T("Tamam", "Done");
+                    }
+                    catch (OperationCanceledException) { row.SubItems[2].Text = L.T("İptal edildi", "Cancelled"); break; }
+                    catch (Exception ex) { row.SubItems[2].Text = L.T("Hata", "Error"); row.ToolTipText = ex.Message; errs.Add(Path.GetFileName(src) + ": " + ex.Message); }
+                    _progress.Value = Math.Min(_progress.Maximum, i + 1);
+                }
+
+                if (_isBusy && imgRows.Count > 0)
+                {
+                    string first = Convert.ToString(imgRows[0].Tag);
+                    string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(first);
+                    string outDocx = AppTools.UniquePath(dir, Path.GetFileNameWithoutExtension(first), "docx", null);
+                    try
+                    {
+                        await Task.Run(delegate
+                        {
+                            List<string> pageTexts = new List<string>();
+                            for (int j = 0; j < imgRows.Count; j++)
+                            {
+                                if (!_isBusy) throw new OperationCanceledException();
+                                string p = Convert.ToString(imgRows[j].Tag);
+                                OcrPageResult r = PdfOcrEngine.RecognizeImageWords(p);
+                                pageTexts.Add(r != null ? (r.FullText ?? "") : "");
+                            }
+                            PdfOcrEngine.CreateEditableDocxFromPages(pageTexts, outDocx);
+                        });
+                        engineUsed = "Windows OCR";
+                        ok++;
+                        _lastOutputPath = outDocx;
+                        _btnOpenLast.Enabled = true;
+                        foreach (ListViewItem ir in imgRows) ir.SubItems[2].Text = L.T("Tamam", "Done");
+                    }
+                    catch (OperationCanceledException) { }
+                    catch (Exception ex) { errs.Add(ex.Message); }
+                    _progress.Value = _progress.Maximum;
+                }
+            }
+            finally
+            {
+                _isBusy = false;
+                if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+            }
+
+            if (errs.Count > 0)
+                DarkUi.ShowMessage(this, L.T("Bazı dosyalar DOCX'e çevrilemedi:\n\n", "Some files could not be converted to DOCX:\n\n") + string.Join("\n", errs.ToArray()), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (ok > 0)
+                DarkUi.ShowMessage(this, string.Format(L.T("Düzenlenebilir Word belgesi hazır ({0}):\n{1}", "Editable Word document ready ({0}):\n{1}"), engineUsed, _lastOutputPath), "Çevirgeç");
+        }
+
+        private async void CompressPdfsAsync()
+        {
+            List<ListViewItem> pdfRows = new List<ListViewItem>();
+            foreach (ListViewItem it in _list.Items)
+            {
+                string p = Convert.ToString(it.Tag);
+                if (!string.IsNullOrEmpty(p) && File.Exists(p) && string.Equals(Path.GetExtension(p), ".pdf", StringComparison.OrdinalIgnoreCase))
+                    pdfRows.Add(it);
+            }
+            if (pdfRows.Count == 0)
+            {
+                DarkUi.ShowMessage(this, L.T("PDF küçültmek için listeye PDF dosyası ekleyin.", "Add PDF files to compress."), "Çevirgeç");
+                return;
+            }
+
+            int level;
+            if (!PdfOcrEngine.PromptPdfCompressLevel(this, out level)) return;
+
+            _isBusy = true;
+            SetControlsEnabled(false);
+            _progress.Maximum = pdfRows.Count;
+            _progress.Value = 0;
+            int ok = 0;
+            long beforeSum = 0, afterSum = 0;
+            List<string> errs = new List<string>();
+            try
+            {
+                for (int i = 0; i < pdfRows.Count; i++)
+                {
+                    if (!_isBusy) break;
+                    ListViewItem row = pdfRows[i];
+                    string src = Convert.ToString(row.Tag);
+                    string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(src);
+                    string outPdf = AppTools.UniquePath(dir, Path.GetFileNameWithoutExtension(src) + "_kucuk", "pdf", null);
+                    row.SubItems[2].Text = L.T("Küçültülüyor…", "Compressing…");
+                    try
+                    {
+                        long bLen = new FileInfo(src).Length;
+                        await Task.Run(delegate
+                        {
+                            PdfOcrEngine.CompressPdf(src, outPdf, level, delegate(string st)
+                            {
+                                try { if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(delegate { if (!IsDisposed) { row.SubItems[2].Text = st; _lblSummary.Text = st; } })); } catch { }
+                            }, delegate { return !_isBusy; });
+                        });
+                        long aLen = new FileInfo(outPdf).Length;
+                        beforeSum += bLen;
+                        afterSum += aLen;
+                        ok++;
+                        _lastOutputPath = outPdf;
+                        _btnOpenLast.Enabled = true;
+                        row.SubItems[2].Text = string.Format("{0} → {1}", AppTools.FormatFileSize(bLen), AppTools.FormatFileSize(aLen));
+                    }
+                    catch (OperationCanceledException) { row.SubItems[2].Text = L.T("İptal edildi", "Cancelled"); break; }
+                    catch (Exception ex) { row.SubItems[2].Text = L.T("Hata", "Error"); row.ToolTipText = ex.Message; errs.Add(Path.GetFileName(src) + ": " + ex.Message); }
+                    _progress.Value = i + 1;
+                }
+            }
+            finally
+            {
+                _isBusy = false;
+                if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+            }
+
+            if (errs.Count > 0)
+                DarkUi.ShowMessage(this, L.T("Bazı PDF'ler küçültülemedi:\n\n", "Some PDFs could not be compressed:\n\n") + string.Join("\n", errs.ToArray()), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (ok > 0)
+            {
+                double savedPct = beforeSum > 0 ? Math.Max(0.0, (1.0 - (double)afterSum / beforeSum) * 100.0) : 0.0;
+                DarkUi.ShowMessage(this, string.Format(
+                    L.T("PDF küçültüldü: {0} → {1} (%{2:0} tasarruf)\n{3}", "PDF compressed: {0} → {1} ({2:0}% smaller)\n{3}"),
+                    AppTools.FormatFileSize(beforeSum), AppTools.FormatFileSize(afterSum), savedPct, _lastOutputPath), "Çevirgeç");
+            }
+        }
+
+        private async void EncryptOrDecryptPdfsAsync()
+        {
+            List<ListViewItem> pdfRows = new List<ListViewItem>();
+            foreach (ListViewItem it in _list.Items)
+            {
+                string p = Convert.ToString(it.Tag);
+                if (!string.IsNullOrEmpty(p) && File.Exists(p) && string.Equals(Path.GetExtension(p), ".pdf", StringComparison.OrdinalIgnoreCase))
+                    pdfRows.Add(it);
+            }
+            if (pdfRows.Count == 0)
+            {
+                DarkUi.ShowMessage(this, L.T("PDF şifreleme / şifre kaldırma için listeye PDF dosyası ekleyin.", "Add PDF files to encrypt or unlock."), "Çevirgeç");
+                return;
+            }
+
+            bool isDecrypt;
+            string password;
+            if (!PdfOcrEngine.PromptPdfSecurity(this, out isDecrypt, out password)) return;
+
+            _isBusy = true;
+            SetControlsEnabled(false);
+            _progress.Maximum = pdfRows.Count;
+            _progress.Value = 0;
+            int ok = 0;
+            List<string> errs = new List<string>();
+            try
+            {
+                for (int i = 0; i < pdfRows.Count; i++)
+                {
+                    if (!_isBusy) break;
+                    ListViewItem row = pdfRows[i];
+                    string src = Convert.ToString(row.Tag);
+                    string dir = !string.IsNullOrEmpty(_txtOutDir.Text) ? _txtOutDir.Text : Path.GetDirectoryName(src);
+                    string suffix = isDecrypt ? "_sifresiz" : "_sifreli";
+                    string outPdf = AppTools.UniquePath(dir, Path.GetFileNameWithoutExtension(src) + suffix, "pdf", null);
+                    row.SubItems[2].Text = isDecrypt ? L.T("Şifre kaldırılıyor…", "Unlocking…") : L.T("Şifreleniyor…", "Encrypting…");
+                    try
+                    {
+                        await Task.Run(delegate
+                        {
+                            if (isDecrypt) PdfOcrEngine.DecryptPdf(src, outPdf, password);
+                            else PdfOcrEngine.EncryptPdf(src, outPdf, password);
+                        });
+                        ok++;
+                        _lastOutputPath = outPdf;
+                        _btnOpenLast.Enabled = true;
+                        row.SubItems[2].Text = L.T("Tamam", "Done");
+                    }
+                    catch (Exception ex) { row.SubItems[2].Text = L.T("Hata", "Error"); row.ToolTipText = ex.Message; errs.Add(Path.GetFileName(src) + ": " + ex.Message); }
+                    _progress.Value = i + 1;
+                }
+            }
+            finally
+            {
+                password = "";
+                _isBusy = false;
+                if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+            }
+
+            if (errs.Count > 0)
+                DarkUi.ShowMessage(this, string.Join("\n", errs.ToArray()), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (ok > 0)
+                DarkUi.ShowMessage(this, (isDecrypt
+                    ? L.T("PDF şifresi kaldırıldı:\n", "PDF password removed:\n")
+                    : L.T("PDF AES-256 ile şifrelendi:\n", "PDF encrypted with AES-256:\n")) + _lastOutputPath, "Çevirgeç");
+        }
+
+        private async void CopyOcrTextAsync()
+        {
+            List<string> inputs = new List<string>();
+            foreach (ListViewItem it in _list.Items)
+            {
+                string p = Convert.ToString(it.Tag);
+                if (string.IsNullOrEmpty(p) || !File.Exists(p)) continue;
+                string ext = Path.GetExtension(p).ToLowerInvariant();
+                if (AppTools.ImageExts.Contains(ext) || ext == ".pdf") inputs.Add(p);
+            }
+            if (inputs.Count == 0)
+            {
+                DarkUi.ShowMessage(this, L.T("Metin kopyalamak (OCR) için listeye görsel veya PDF ekleyin.", "Add image or PDF files to extract text (OCR)."), "Çevirgeç");
+                return;
+            }
+            if (!PdfOcrEngine.IsWinRtOcrAvailable())
+            {
+                DarkUi.ShowMessage(this, L.T("Bu bilgisayarda Windows OCR dil paketi bulunamadı.", "Windows OCR language pack is not installed on this PC."), "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _isBusy = true;
+            SetControlsEnabled(false);
+            _progress.Maximum = 100;
+            _progress.Value = 25;
+            _lblSummary.Text = L.T("Metin okunuyor (OCR)…", "Recognizing text (OCR)…");
+
+            string combined = "";
+            string firstName = Path.GetFileName(inputs[0]);
+            try
+            {
+                combined = await Task.Run(delegate
+                {
+                    StringBuilder sb = new StringBuilder();
+                    foreach (string inp in inputs)
+                    {
+                        if (!_isBusy) throw new OperationCanceledException();
+                        string ext = Path.GetExtension(inp).ToLowerInvariant();
+                        if (ext == ".pdf")
+                        {
+                            string tmp = Path.Combine(Path.GetTempPath(), "cevirgec_ocrtxt_" + Guid.NewGuid().ToString("N"));
+                            Directory.CreateDirectory(tmp);
+                            try
+                            {
+                                List<string> pages = ConversionEngine.RenderPdfPages(inp, tmp, null, delegate { return !_isBusy; });
+                                for (int pi = 0; pi < pages.Count; pi++)
+                                {
+                                    if (!_isBusy) throw new OperationCanceledException();
+                                    OcrPageResult r = PdfOcrEngine.RecognizeImageWords(pages[pi]);
+                                    if (r != null && !string.IsNullOrWhiteSpace(r.FullText))
+                                    {
+                                        if (sb.Length > 0) sb.AppendLine().AppendLine();
+                                        sb.Append(r.FullText);
+                                    }
+                                }
+                            }
+                            finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
+                        }
+                        else
+                        {
+                            OcrPageResult r = PdfOcrEngine.RecognizeImageWords(inp);
+                            if (r != null && !string.IsNullOrWhiteSpace(r.FullText))
+                            {
+                                if (sb.Length > 0) sb.AppendLine().AppendLine();
+                                sb.Append(r.FullText);
+                            }
+                        }
+                    }
+                    return sb.ToString();
+                });
+
+                if (IsDisposed) return;
+                _progress.Value = 100;
+                _lblSummary.Text = L.T("%100 · Metin okundu", "100% · Text extracted");
+                PdfOcrEngine.ShowOcrTextDialog(this, firstName, combined);
+            }
+            catch (OperationCanceledException)
+            {
+                _lblSummary.Text = L.T("İptal edildi.", "Cancelled.");
+            }
+            catch (Exception ex)
+            {
+                DarkUi.ShowMessage(this, L.T("Metin okunamadı:\n", "Could not extract text:\n") + ex.Message, "Çevirgeç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                _isBusy = false;
+                if (!IsDisposed) { SetControlsEnabled(true); NativeMethods.TrimWorkingSetLight(); }
+            }
         }
 
         private async void ConvertToZipAsync()

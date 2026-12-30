@@ -547,13 +547,13 @@ namespace Cevirgec
             }
             else if (hasYt)
             {
-                _lblToolBanner.Text = L.T("yt-dlp: hazır  ·  FFmpeg eksik (Araclari-Kur.cmd ile kurun)", "yt-dlp: ready  ·  FFmpeg missing (run Araclari-Kur.cmd)");
+                _lblToolBanner.Text = L.T("yt-dlp: hazır  ·  FFmpeg eksik (Cevirgec-Kurulum.exe ile onarın)", "yt-dlp: ready  ·  FFmpeg missing (repair with Cevirgec-Kurulum.exe)");
                 _lblToolBanner.ForeColor = Color.FromArgb(251, 191, 36);
                 _btnInstallYtDlp.Text = L.T("Araçları Yenile", "Refresh Tools");
             }
             else
             {
-                _lblToolBanner.Text = L.T("yt-dlp bulunamadı — Araclari-Kur.cmd ile kurun veya seçin →", "yt-dlp not found — run Araclari-Kur.cmd or browse →");
+                _lblToolBanner.Text = L.T("yt-dlp bulunamadı — Cevirgec-Kurulum.exe ile onarın veya seçin →", "yt-dlp not found — repair with Cevirgec-Kurulum.exe or browse →");
                 _lblToolBanner.ForeColor = Color.FromArgb(251, 191, 36);
                 _btnInstallYtDlp.Text = L.T("yt-dlp Bul / Kur", "Find / Install yt-dlp");
             }
@@ -703,11 +703,10 @@ namespace Cevirgec
                 return;
             }
 
-            string installerCmd = Path.Combine(AppTools.AppDir, "Araclari-Kur.cmd");
             string msg = "YouTube HD MP4 / MP3 indirmek için açık kaynak 'yt-dlp.exe' gereklidir.\n\n"
-                + "• Otomatik ve SHA-256 doğrulamalı kurulum için uygulama klasöründeki 'Araclari-Kur.cmd' dosyasını çalıştırın.\n"
+                + "• Tüm araçları tek seferde kurmak için resmi kurulum paketini (Cevirgec-Kurulum.exe) çalıştırabilirsiniz.\n"
                 + "• Veya bilgisayarınızda zaten yt-dlp.exe varsa 'Evet' diyerek seçebilirsiniz.";
-            DialogResult dr = DarkUi.ShowMessage(this, msg, "yt-dlp Kurulumu", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Information);
+            DialogResult dr = DarkUi.ShowMessage(this, msg, "yt-dlp Kurulumu", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (dr == DialogResult.Yes)
             {
                 using (OpenFileDialog ofd = new OpenFileDialog
@@ -723,10 +722,6 @@ namespace Cevirgec
                         _lblProgressStatus.Text = "yt-dlp seçildi: " + ofd.FileName;
                     }
                 }
-            }
-            else if (dr == DialogResult.No && File.Exists(installerCmd))
-            {
-                AppTools.OpenExplorerSelect(installerCmd);
             }
         }
 
@@ -1075,7 +1070,7 @@ namespace Cevirgec
             }
             if (string.IsNullOrEmpty(AppTools.Ffmpeg) || !File.Exists(AppTools.Ffmpeg))
             {
-                DarkUi.ShowMessage(this, "HD MP4 (1080p ses+görüntü birleştirme) ve MP3 dönüşümü için FFmpeg gerekli.\nKlasördeki 'Araclari-Kur.cmd' dosyasını çalıştırın.",
+                DarkUi.ShowMessage(this, "HD MP4 (1080p ses+görüntü birleştirme) ve MP3 dönüşümü için FFmpeg gerekli.\nLütfen Çevirgeç'i resmi kurulum paketiyle (Cevirgec-Kurulum.exe) onarın.",
                     "FFmpeg Eksik", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }

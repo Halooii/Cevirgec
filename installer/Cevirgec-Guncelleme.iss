@@ -3,7 +3,7 @@
 ; logo, lisans ve kılavuzu saniyeler içinde günceller; tüm kullanıcı ayarları korunur.
 
 #define AppName "Çevirgeç"
-#define AppVersion "3.5.1"
+#define AppVersion "3.6.0"
 #define AppPublisher "Ç. (Bağımsız Geliştirici)"
 #define AppExeName "Cevirgec.exe"
 
@@ -41,11 +41,11 @@ DisableProgramGroupPage=yes
 DisableDirPage=auto
 ShowLanguageDialog=auto
 
-VersionInfoVersion=3.5.1.0
+VersionInfoVersion=3.6.0.0
 VersionInfoCompany={#AppPublisher}
-VersionInfoDescription=Çevirgeç v3.5.1 Hızlı Güncelleme Paketi
+VersionInfoDescription=Çevirgeç v3.6.0 Hızlı Güncelleme Paketi
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion=3.5.1
+VersionInfoProductVersion=3.6.0
 VersionInfoCopyright=Copyright (c) 2026 Ç. - MIT Lisansı
 
 [Languages]

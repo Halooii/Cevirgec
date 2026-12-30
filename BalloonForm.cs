@@ -1663,15 +1663,15 @@ namespace Cevirgec
             }
             if (AppTools.ImageExts.Contains(ext))
             {
-                string[] imgOrder = new string[] { "png", "jpg", "webp", "bmp", "ico", "pdf", "Tek PDF", "pptx", "Arka planı sil", "AI Doğrula", "Stüdyo", "zip" };
+                string[] imgOrder = new string[] { "png", "jpg", "webp", "bmp", "ico", "pdf", "Düzenlenebilir PDF", "Tek PDF", "docx", "pptx", "Metni kopyala", "Arka planı sil", "AI Doğrula", "Stüdyo", "zip" };
                 foreach (string a in imgOrder) addIf("img", a);
                 return result.Count > 0 ? result.ToArray() : new string[] { "png", "jpg" };
             }
             if (ext == ".pdf")
             {
-                string[] pdfOrder = new string[] { "Sayfa kırp", "pptx", "png", "jpg", "webp", "Birleştir", "zip" };
+                string[] pdfOrder = new string[] { "Sayfa kırp", "Düzenlenebilir PDF", "docx", "pptx", "png", "jpg", "webp", "PDF küçült", "PDF şifrele", "Metni kopyala", "Birleştir", "zip" };
                 foreach (string a in pdfOrder) addIf("doc", a);
-                return result.Count > 0 ? result.ToArray() : new string[] { "Sayfa kırp", "pptx" };
+                return result.Count > 0 ? result.ToArray() : new string[] { "Sayfa kırp", "Düzenlenebilir PDF" };
             }
             if (ext == ".pptx" || ext == ".ppt")
             {

@@ -1076,7 +1076,7 @@ namespace Cevirgec
             if (string.IsNullOrEmpty(AppTools.Ffmpeg))
                 AppTools.Discover();
             if (string.IsNullOrEmpty(AppTools.Ffmpeg))
-                throw new Exception("Videolu çark logosu için FFmpeg gerekli. Klasördeki 'Araclari-Kur.cmd' dosyasını çalıştırın.");
+                throw new Exception("Videolu çark logosu için FFmpeg gerekli. Lütfen Çevirgeç'i resmi kurulum paketiyle (Cevirgec-Kurulum.exe) yeniden kurun.");
 
             Directory.CreateDirectory(AppSettings.AppDataDir);
             string tmpDir = Path.Combine(Path.GetTempPath(), "cevirgec_vlogo_" + Guid.NewGuid().ToString("N"));

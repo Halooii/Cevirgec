@@ -24,6 +24,8 @@ namespace Cevirgec
         public int pdfMod;
         public bool pptxSadeceGorsel; // false = arka temayla tam slayt (varsayilan), true = yalnizca slayt icindeki gorseller
         public bool otoGuncelleme; // true = acilista GitHub Releases uzerinden yeni surum denetle
+        public bool rehberGoruldu; // false = ilk acilista baslangic rehberini goster
+        public string sonGorulenSurum; // Kullanicinin gordugu son surum (guncelleme notlarini bir kez gostermek icin)
         public string hedef;
         public int? balonX;
         public int? balonY;
@@ -86,28 +88,36 @@ namespace Cevirgec
 
         public static readonly WheelActionDef[] AllWheelActions = new WheelActionDef[]
         {
-            // Gorsel surukleyince
+            // Gorsel surukleyince (varsayilan 7 dilim — Tek PDF yerine Duzenlenebilir PDF, digerleri ayarlardan eklenebilir)
             new WheelActionDef { Key = "img:png", Category = "img", Action = "png", Label = "PNG", DefaultOn = true },
             new WheelActionDef { Key = "img:jpg", Category = "img", Action = "jpg", Label = "JPG", DefaultOn = true },
             new WheelActionDef { Key = "img:webp", Category = "img", Action = "webp", Label = "WEBP", DefaultOn = true },
             new WheelActionDef { Key = "img:bmp", Category = "img", Action = "bmp", Label = "BMP", DefaultOn = false },
             new WheelActionDef { Key = "img:ico", Category = "img", Action = "ico", Label = "ICO (Simge)", DefaultOn = false },
             new WheelActionDef { Key = "img:pdf", Category = "img", Action = "pdf", Label = "PDF", DefaultOn = true },
-            new WheelActionDef { Key = "img:Tek PDF", Category = "img", Action = "Tek PDF", Label = "Tek PDF", DefaultOn = true },
+            new WheelActionDef { Key = "img:Düzenlenebilir PDF", Category = "img", Action = "Düzenlenebilir PDF", Label = "Düzenlenebilir PDF", DefaultOn = true },
+            new WheelActionDef { Key = "img:Tek PDF", Category = "img", Action = "Tek PDF", Label = "Tek PDF", DefaultOn = false },
+            new WheelActionDef { Key = "img:docx", Category = "img", Action = "docx", Label = "Word (DOCX)", DefaultOn = false },
             new WheelActionDef { Key = "img:pptx", Category = "img", Action = "pptx", Label = "PPTX", DefaultOn = true },
+            new WheelActionDef { Key = "img:Metni kopyala", Category = "img", Action = "Metni kopyala", Label = "Metni kopyala", DefaultOn = false },
             new WheelActionDef { Key = "img:Arka planı sil", Category = "img", Action = "Arka planı sil", Label = "Arka planı sil", DefaultOn = false },
             new WheelActionDef { Key = "img:AI Doğrula", Category = "img", Action = "AI Doğrula", Label = "AI Doğrula", DefaultOn = false },
             new WheelActionDef { Key = "img:Stüdyo", Category = "img", Action = "Stüdyo", Label = "Stüdyo", DefaultOn = false },
             new WheelActionDef { Key = "img:zip", Category = "img", Action = "zip", Label = "ZIP", DefaultOn = true },
 
-            // Belge (PDF / PowerPoint / Word) surukleyince
+            // Belge (PDF / PowerPoint / Word) surukleyince (varsayilan 7 dilim — ek araclar ayarlardan acilabilir)
             new WheelActionDef { Key = "doc:Sayfa kırp", Category = "doc", Action = "Sayfa kırp", Label = "Sayfa kırp (Düzenle)", DefaultOn = true },
+            new WheelActionDef { Key = "doc:Düzenlenebilir PDF", Category = "doc", Action = "Düzenlenebilir PDF", Label = "Düzenlenebilir PDF", DefaultOn = true },
+            new WheelActionDef { Key = "doc:docx", Category = "doc", Action = "docx", Label = "Word (DOCX)", DefaultOn = false },
             new WheelActionDef { Key = "doc:Birleştir", Category = "doc", Action = "Birleştir", Label = "Birleştir", DefaultOn = true },
             new WheelActionDef { Key = "doc:pdf", Category = "doc", Action = "pdf", Label = "PDF", DefaultOn = true },
             new WheelActionDef { Key = "doc:pptx", Category = "doc", Action = "pptx", Label = "PPTX", DefaultOn = true },
             new WheelActionDef { Key = "doc:png", Category = "doc", Action = "png", Label = "PNG", DefaultOn = true },
             new WheelActionDef { Key = "doc:jpg", Category = "doc", Action = "jpg", Label = "JPG", DefaultOn = true },
-            new WheelActionDef { Key = "doc:webp", Category = "doc", Action = "webp", Label = "WEBP", DefaultOn = true },
+            new WheelActionDef { Key = "doc:webp", Category = "doc", Action = "webp", Label = "WEBP", DefaultOn = false },
+            new WheelActionDef { Key = "doc:PDF küçült", Category = "doc", Action = "PDF küçült", Label = "PDF küçült", DefaultOn = false },
+            new WheelActionDef { Key = "doc:PDF şifrele", Category = "doc", Action = "PDF şifrele", Label = "PDF şifrele", DefaultOn = false },
+            new WheelActionDef { Key = "doc:Metni kopyala", Category = "doc", Action = "Metni kopyala", Label = "Metni kopyala", DefaultOn = false },
             new WheelActionDef { Key = "doc:zip", Category = "doc", Action = "zip", Label = "ZIP", DefaultOn = true },
 
             // Video / Ses surukleyince
@@ -160,6 +170,7 @@ namespace Cevirgec
         }
 
         public static volatile bool LowRamModeEnabled;
+        public static bool HadExistingSettingsFileOnBoot;
 
         public AppSettings()
         {
@@ -179,6 +190,8 @@ namespace Cevirgec
             pdfMod = 0;
             pptxSadeceGorsel = false;
             otoGuncelleme = true;
+            rehberGoruldu = false;
+            sonGorulenSurum = "";
             hedef = "";
             balonX = null;
             balonY = null;
@@ -254,7 +267,12 @@ namespace Cevirgec
             AppSettings s = new AppSettings();
             try
             {
-                if (!File.Exists(SettingsPath)) return s;
+                if (!File.Exists(SettingsPath))
+                {
+                    HadExistingSettingsFileOnBoot = false;
+                    return s;
+                }
+                HadExistingSettingsFileOnBoot = true;
                 string json = File.ReadAllText(SettingsPath, Encoding.UTF8);
                 JavaScriptSerializer ser = new JavaScriptSerializer();
                 Dictionary<string, object> dict = ser.Deserialize<Dictionary<string, object>>(json);
@@ -328,6 +346,8 @@ namespace Cevirgec
                 if (dict.TryGetValue("carkOzellikler", out v) && v != null) s.carkOzellikler = v.ToString();
                 if (dict.TryGetValue("pptxSadeceGorsel", out v) && v != null) s.pptxSadeceGorsel = ToBool(v, false);
                 if (dict.TryGetValue("otoGuncelleme", out v) && v != null) s.otoGuncelleme = ToBool(v, true);
+                if (dict.TryGetValue("rehberGoruldu", out v) && v != null) s.rehberGoruldu = ToBool(v, false);
+                if (dict.TryGetValue("sonGorulenSurum", out v) && v != null) s.sonGorulenSurum = v.ToString();
             }
             catch { }
             LowRamModeEnabled = s.ramTasarruf;
@@ -1388,6 +1408,72 @@ namespace Cevirgec
         public const string RepoName = "Cevirgec";
         public const string LatestReleaseApiUrl = "https://api.github.com/repos/Halooii/Cevirgec/releases/latest";
         public const string ReleasesPageUrl = "https://github.com/Halooii/Cevirgec/releases";
+
+        public static string CachedReleaseNotesPath(string versionText)
+        {
+            string safeVer = System.Text.RegularExpressions.Regex.Replace(versionText ?? "", @"[^0-9A-Za-z._-]", "");
+            if (string.IsNullOrWhiteSpace(safeVer)) safeVer = GetCurrentVersionText();
+            return Path.Combine(AppSettings.AppDataDir, "guncelleme_notlari_" + safeVer + ".txt");
+        }
+
+        public static void SaveCachedReleaseNotes(string versionText, string notes)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(notes)) return;
+                Directory.CreateDirectory(AppSettings.AppDataDir);
+                File.WriteAllText(CachedReleaseNotesPath(versionText), notes.Trim(), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        public static string GetNotesForCurrentVersion()
+        {
+            string cur = GetCurrentVersionText();
+            try
+            {
+                string cached = CachedReleaseNotesPath(cur);
+                if (File.Exists(cached))
+                {
+                    string txt = File.ReadAllText(cached, Encoding.UTF8).Trim();
+                    if (!string.IsNullOrWhiteSpace(txt)) return txt;
+                }
+            }
+            catch { }
+
+            if (L.IsEn)
+            {
+                return
+                    "=== What's New in v3.6.0 ===\r\n" +
+                    "• Editable PDF (Windows Built-in OCR): Turn images and scanned PDFs into selectable, Ctrl+F searchable PDFs with full Turkish & English character support — zero extra downloads.\r\n" +
+                    "• PDF → Word (DOCX): Convert PDFs (and images via OCR) into editable Word documents.\r\n" +
+                    "• Compress PDF & Encrypt/Unlock PDF (AES-256): Reduce PDF file sizes offline (Balanced / Max / Lossless) and protect or unlock PDFs with AES-256.\r\n" +
+                    "• Copy Text (OCR): Extract text from images or PDFs straight to your clipboard (Ctrl+V).\r\n" +
+                    "• Smarter Page Cropping: Default mode removes entered pages (e.g. 1-6 removed, 7, 8… kept) with one-click mode toggle and smooth comma entry.\r\n" +
+                    "• Clean Wheel Defaults: Editable PDF replaces Single PDF on the default wheel; optional tools can be added anytime in Settings → Wheel Features.\r\n" +
+                    "• First-Launch Theme Picker & Welcome Guide: Choose from 7 themes or continue with default; the guide adapts to your active theme.\r\n" +
+                    "• Windows 10 & 11 Stability + Security Hardening: Crisp DPI GDI scaling, instant dark/light title bar refresh, and hardened qpdf password handling.\r\n\r\n" +
+                    "=== Previous Updates (v3.5.x) ===\r\n" +
+                    "• One-click in-app automatic updates with silent install & auto-relaunch.\r\n" +
+                    "• Balloon right-click toggle for 'PPTX → Images: With background'.\r\n" +
+                    "• Editable PowerPoint themes on generated PPTX files and Full HD slide export.";
+            }
+
+            return
+                "=== v3.6.0 Yenilikleri ===\r\n" +
+                "• Düzenlenebilir PDF (Windows Yerleşik OCR): Görsellerden ve taranmış PDF'lerden sıfır ek indirmeyle Türkçe tam destekli, metinleri seçilebilir ve Ctrl+F ile aranabilir PDF üretir.\r\n" +
+                "• PDF → Düzenlenebilir Word (DOCX): PDF ve görselleri Word, LibreOffice veya Windows OCR ile düzenlenebilir .docx belgesine çevirir.\r\n" +
+                "• PDF Küçült & PDF Şifrele (AES-256): Çevrimdışı PDF boyut küçültme (Dengeli / Maksimum / Kayıpsız) ve AES-256 parola koyma / kaldırma.\r\n" +
+                "• Metni Kopyala (OCR): Görsel veya PDF içindeki yazıyı tek tıkla panoya (Ctrl+V) kopyalar ve .TXT olarak kaydeder.\r\n" +
+                "• Sayfa Kırpma İyileştirmesi: Varsayılan olarak yazılan sayfaları (örn. 1-6) çıkarıp kalanları (7, 8…) kaydeder; virgüllü giriş hatası giderildi.\r\n" +
+                "• Sade Çark Varsayılanları: Çarkta Tek PDF yerine Düzenlenebilir PDF yer alır; Tek PDF, DOCX, PDF küçült, PDF şifrele ve Metni kopyala Ayarlar → Çark Özellikleri'nden eklenebilir.\r\n" +
+                "• İlk Kurulum Tema Seçimi & Tema Uyumlu Rehber: İlk girişte 7 hazır temadan birini seçebilir veya Varsayılanla Devam Et diyebilirsiniz; rehber aktif temaya otomatik uyar.\r\n" +
+                "• Windows 10 & 11 Kararlılık ve Güvenlik: Net DPI/GDI ölçekleme, canlı koyu/açık başlık çubuğu yenilemesi ve sertleştirilmiş PDF şifre güvenliği.\r\n\r\n" +
+                "=== Önceki Sürümler (v3.5.x) ===\r\n" +
+                "• Uygulama içinden tek tıkla otomatik güncelleme indirici.\r\n" +
+                "• Balon sağ tık menüsünde 'Sunum → Görsel: Arka planla al' tek tık geçişi.\r\n" +
+                "• PowerPoint arka plan temalarının serbestçe değiştirilmesi ve Full HD slayt aktarımı.";
+        }
 
         public static Version GetCurrentVersion()
         {

@@ -66,7 +66,8 @@ namespace Cevirgec
         private PictureBox _pbThumb;
         private TextBox _txtTextPreview;
         private Panel _imgWrap, _textWrap;
-        private Label _lblTitle, _lblSub, _lblPreviewInfo, _lblNav, _lblStatus, _lblTotal;
+        private Label _lblTitle, _lblSub, _lblPreviewInfo, _lblNav, _lblStatus, _lblTotal, _lblRangeTitle;
+        private CheckBox _chkRemoveMode;
         private Button _btnAdd, _btnRemove, _btnUp, _btnDown, _btnClear, _btnApplyAllRange;
         private Button _btnPrev, _btnNext, _btnToggle, _btnZoom, _btnLoadSlides;
         private DarkComboBox _cbOutFormat, _cbBatchMode;
@@ -211,7 +212,7 @@ namespace Cevirgec
             };
             _lblSub = new Label
             {
-                Text = "PDF, PowerPoint ve Word dosyalarından istediğiniz sayfaları ön izleyip seçerek aynı formatta, PDF, PPTX, DOCX veya görsel olarak topluca çıkarın.",
+                Text = "PDF, PowerPoint ve Word dosyalarından çıkarmak istediğiniz sayfaları yazın veya işaretleyin (örn: 1-6 silinir, 7, 8… kalır).",
                 Font = new Font("Segoe UI", 8.4f),
                 ForeColor = _mutedColor,
                 Bounds = new Rectangle(14, 30, 920, 18),
@@ -413,14 +414,14 @@ namespace Cevirgec
                 AllowDrop = true,
                 HeaderStyle = ColumnHeaderStyle.Nonclickable
             };
-            _fileList.Columns.Add("Belge", 180);
-            _fileList.Columns.Add("Sayfa", 48);
-            _fileList.Columns.Add("Seçilen", 92);
+            _fileList.Columns.Add("Belge", 160);
+            _fileList.Columns.Add("Sayfa", 46);
+            _fileList.Columns.Add("Durum", 114);
             _fileList.Resize += delegate
             {
                 if (_fileList.Columns.Count == 3 && _fileList.ClientSize.Width > 180)
                 {
-                    int w1 = 48, w2 = 90;
+                    int w1 = 46, w2 = 114;
                     _fileList.Columns[0].Width = Math.Max(80, _fileList.ClientSize.Width - w1 - w2);
                     _fileList.Columns[1].Width = w1;
                     _fileList.Columns[2].Width = w2;
@@ -492,17 +493,31 @@ namespace Cevirgec
             };
 
             // ---- SUTUN 2: SAYFA / SLAYT SECIMI ----
-            TableLayoutPanel colMid = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 4, ColumnCount = 1, Padding = new Padding(0, 0, 8, 0), BackColor = _bgColor };
+            TableLayoutPanel colMid = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1, Padding = new Padding(0, 0, 8, 0), BackColor = _bgColor };
+            colMid.RowStyles.Add(new RowStyle(SizeType.Absolute, 22f));
             colMid.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
             colMid.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
             colMid.RowStyles.Add(new RowStyle(SizeType.Absolute, 62f));
             colMid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-            colMid.Controls.Add(new Label { Dock = DockStyle.Fill, ForeColor = _mutedColor, Text = "2) Çıkarılacak sayfalar (örn: 1-3, 5, 8):", TextAlign = ContentAlignment.MiddleLeft, Tag = "muted" }, 0, 0);
+            _lblRangeTitle = new Label { Dock = DockStyle.Fill, ForeColor = _mutedColor, Text = "2) Çıkarılacak (silinecek) sayfalar (örn: 1-6):", TextAlign = ContentAlignment.MiddleLeft, Tag = "muted" };
+            colMid.Controls.Add(_lblRangeTitle, 0, 0);
+
+            _chkRemoveMode = new CheckBox
+            {
+                Dock = DockStyle.Fill,
+                Checked = true,
+                ForeColor = _textColor,
+                BackColor = _bgColor,
+                Font = new Font("Segoe UI Semibold", 8.3f),
+                Text = "Seçilenleri çıkar (kalanları kaydet)"
+            };
+            _chkRemoveMode.CheckedChanged += delegate { OnCropModeChanged(); };
+            colMid.Controls.Add(_chkRemoveMode, 0, 1);
 
             _txtRange = new TextBox();
             _txtRange.TextChanged += delegate { OnRangeTextChanged(); };
-            colMid.Controls.Add(DarkUi.WrapTextBox(_txtRange), 0, 1);
+            colMid.Controls.Add(DarkUi.WrapTextBox(_txtRange), 0, 2);
 
             TableLayoutPanel quick = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 3, Padding = new Padding(0, 2, 0, 2), BackColor = _bgColor };
             quick.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3f));
@@ -527,22 +542,23 @@ namespace Cevirgec
             bEven.Click += delegate { ApplyQuickSelection(3); };
             bInvert.Click += delegate { ApplyQuickSelection(4); };
             bRev.Click += delegate { ReverseCurrentRange(); };
-            colMid.Controls.Add(quick, 0, 2);
+            colMid.Controls.Add(quick, 0, 3);
 
             _chkPages = new DarkCheckedListBox();
             _chkPages.ItemCheck += delegate(object s, ItemCheckEventArgs e)
             {
+                if (_syncing) return;
                 int idx = e.Index;
                 bool isChk = (e.NewValue == CheckState.Checked);
                 BeginInvoke(new Action(delegate
                 {
-                    if (IsDisposed || _chkPages.IsDisposed || idx < 0 || idx >= _chkPages.Items.Count) return;
+                    if (_syncing || IsDisposed || _chkPages.IsDisposed || idx < 0 || idx >= _chkPages.Items.Count) return;
                     OnPageCheckChanged(idx, isChk);
                     UpdateNavLabel();
                 }));
             };
             _chkPages.SelectedIndexChanged += delegate { LoadSelectedPagePreview(); UpdateNavLabel(); };
-            colMid.Controls.Add(DarkUi.WrapBorder(_chkPages, _listBgColor), 0, 3);
+            colMid.Controls.Add(DarkUi.WrapBorder(_chkPages, _listBgColor), 0, 4);
 
             // ---- SUTUN 3: CANLI SAYFA / SLAYT ON IZLEME ----
             TableLayoutPanel colRight = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, BackColor = _bgColor };
@@ -686,6 +702,11 @@ namespace Cevirgec
                     string tg = Convert.ToString(c.Tag);
                     c.ForeColor = (tg == "main") ? _textColor : _mutedColor;
                 }
+                else if (c is CheckBox)
+                {
+                    c.ForeColor = _textColor;
+                    c.BackColor = _bgColor;
+                }
                 else if (c is Panel)
                 {
                     string tg = Convert.ToString(c.Tag);
@@ -714,6 +735,7 @@ namespace Cevirgec
             _btnLoadSlides.Enabled = !busy;
             _txtRange.Enabled = !busy;
             _chkPages.Enabled = !busy;
+            if (_chkRemoveMode != null) _chkRemoveMode.Enabled = !busy;
             _btnRun.Text = busy ? L.T("İptal Et", "Cancel") : L.T("Kırp ve Dışa Aktar", "Crop & Export");
             Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
         }
@@ -774,7 +796,7 @@ namespace Cevirgec
                         _entries.Add(entry);
                         ListViewItem lvi = new ListViewItem(string.Format("[{0}] {1}", entry.KindTag, entry.DisplayName));
                         lvi.SubItems.Add(entry.TotalPages.ToString());
-                        lvi.SubItems.Add(entry.RangeText);
+                        lvi.SubItems.Add(FormatEntryListColumn(entry));
                         lvi.ToolTipText = entry.OrigPath;
                         _fileList.Items.Add(lvi);
                     }
@@ -801,6 +823,90 @@ namespace Cevirgec
                 DarkUi.ShowMessage(this, L.T("Bazı belgeler okunamadı:\n\n", "Some documents could not be read:\n\n") + string.Join("\n", errs.ToArray()), "Sayfa Kırpma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        private bool IsRemoveMode
+        {
+            get { return _chkRemoveMode == null || _chkRemoveMode.Checked; }
+        }
+
+        private List<int> ComputeOutputPages(CropEntry ce)
+        {
+            List<int> output = new List<int>();
+            if (ce == null || ce.TotalPages <= 0) return output;
+
+            List<int> typed = new List<int>();
+            if (!string.IsNullOrWhiteSpace(ce.RangeText))
+                typed = ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages);
+
+            if (IsRemoveMode)
+            {
+                // Ters mantik (varsayilan): Yazilan/secilen sayfalar (orn. 1-6) cikarilir, kalanlar (7, 8...) korunur!
+                HashSet<int> toRemove = new HashSet<int>(typed);
+                for (int p = 1; p <= ce.TotalPages; p++)
+                    if (!toRemove.Contains(p)) output.Add(p);
+                return output;
+            }
+            return typed;
+        }
+
+        private string FormatEntryListColumn(CropEntry ce)
+        {
+            if (ce == null) return "";
+            try
+            {
+                List<int> kept = ComputeOutputPages(ce);
+                if (IsRemoveMode)
+                {
+                    if (string.IsNullOrWhiteSpace(ce.RangeText))
+                        return string.Format(L.T("Tümü ({0})", "All ({0})"), kept.Count);
+                    return string.Format(L.T("Sil:{0} ({1})", "Del:{0} ({1})"), ce.RangeText, kept.Count);
+                }
+                return string.IsNullOrWhiteSpace(ce.RangeText) ? L.T("(yok)", "(none)") : ce.RangeText;
+            }
+            catch { return ce.RangeText ?? ""; }
+        }
+
+        private void UpdatePreviewHeaderForEntry(CropEntry ce)
+        {
+            if (ce == null) return;
+            _lblPreviewInfo.ForeColor = _mutedColor;
+            try
+            {
+                List<int> kept = ComputeOutputPages(ce);
+                if (IsRemoveMode)
+                {
+                    int remCount = Math.Max(0, ce.TotalPages - kept.Count);
+                    string keptRange = kept.Count > 0 ? ConversionEngine.FormatPageRanges(kept) : L.T("yok", "none");
+                    _lblPreviewInfo.Text = string.Format(
+                        L.T("3) {0} — {1} çıkarılacak · {2} kalacak ({3})", "3) {0} — {1} removed · {2} kept ({3})"),
+                        ce.DisplayName, remCount, kept.Count, keptRange);
+                }
+                else
+                {
+                    _lblPreviewInfo.Text = string.Format("3) {0} — {1} {2}", ce.DisplayName, kept.Count, L.T("alınacak", "selected"));
+                }
+            }
+            catch (Exception ex)
+            {
+                _lblPreviewInfo.ForeColor = Color.FromArgb(248, 113, 113);
+                _lblPreviewInfo.Text = ex.Message;
+            }
+        }
+
+        private void OnCropModeChanged()
+        {
+            if (_lblRangeTitle != null)
+            {
+                _lblRangeTitle.Text = IsRemoveMode
+                    ? L.T("2) Çıkarılacak (silinecek) sayfalar (örn: 1-6):", "2) Pages to remove (e.g. 1-6):")
+                    : L.T("2) Alınacak (korunacak) sayfalar (örn: 1-6):", "2) Pages to keep (e.g. 1-6):");
+            }
+            for (int i = 0; i < _entries.Count && i < _fileList.Items.Count; i++)
+                _fileList.Items[i].SubItems[2].Text = FormatEntryListColumn(_entries[i]);
+            if (_fileList.SelectedIndices.Count == 1)
+                UpdatePreviewHeaderForEntry(_entries[_fileList.SelectedIndices[0]]);
+            UpdateTotals();
+        }
+
         private CropEntry LoadDocumentEntry(string path)
         {
             string ext = (Path.GetExtension(path) ?? "").ToLowerInvariant();
@@ -814,7 +920,7 @@ namespace Cevirgec
                     OrigPath = path,
                     Kind = DocKind.Pdf,
                     TotalPages = count,
-                    RangeText = count == 1 ? "1" : ("1-" + count),
+                    RangeText = IsRemoveMode ? "" : (count == 1 ? "1" : ("1-" + count)),
                     PageLabels = labels
                 };
             }
@@ -827,7 +933,7 @@ namespace Cevirgec
                     OrigPath = path,
                     Kind = DocKind.Pptx,
                     TotalPages = count,
-                    RangeText = count == 1 ? "1" : ("1-" + count),
+                    RangeText = IsRemoveMode ? "" : (count == 1 ? "1" : ("1-" + count)),
                     PageLabels = labels
                 };
             }
@@ -843,7 +949,7 @@ namespace Cevirgec
                     Kind = DocKind.Pptx,
                     PreviewPdfPath = tmpPdf,
                     TotalPages = count,
-                    RangeText = count == 1 ? "1" : ("1-" + count),
+                    RangeText = IsRemoveMode ? "" : (count == 1 ? "1" : ("1-" + count)),
                     PageLabels = labels
                 };
             }
@@ -868,7 +974,7 @@ namespace Cevirgec
                 Kind = DocKind.Word,
                 PreviewPdfPath = previewPdf,
                 TotalPages = wCount,
-                RangeText = wCount == 1 ? "1" : ("1-" + wCount),
+                RangeText = IsRemoveMode ? "" : (wCount == 1 ? "1" : ("1-" + wCount)),
                 PageLabels = wLabels
             };
         }
@@ -949,7 +1055,10 @@ namespace Cevirgec
                 CropEntry ce = _entries[_fileList.SelectedIndices[0]];
                 _txtRange.Text = ce.RangeText;
                 HashSet<int> sel = new HashSet<int>();
-                try { foreach (int p in ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages)) sel.Add(p); } catch { }
+                if (!string.IsNullOrWhiteSpace(ce.RangeText))
+                {
+                    try { foreach (int p in ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages)) sel.Add(p); } catch { }
+                }
                 for (int i = 1; i <= ce.TotalPages; i++)
                 {
                     string lbl = (ce.PageLabels != null && i - 1 < ce.PageLabels.Count) ? ce.PageLabels[i - 1] : ("Sayfa " + i);
@@ -959,8 +1068,7 @@ namespace Cevirgec
 
                 bool isNativePptx = (ce.Kind == DocKind.Pptx && string.Equals(Path.GetExtension(ce.OrigPath), ".pptx", StringComparison.OrdinalIgnoreCase));
                 _btnLoadSlides.Visible = isNativePptx;
-                _lblPreviewInfo.ForeColor = _mutedColor;
-                _lblPreviewInfo.Text = string.Format("3) {0} — {1} {2}", ce.DisplayName, ce.TotalPages, ce.Kind == DocKind.Pptx ? L.T("slayt", "slides") : L.T("sayfa", "pages"));
+                UpdatePreviewHeaderForEntry(ce);
             }
             finally { _syncing = false; }
             UpdateNavLabel();
@@ -1118,13 +1226,18 @@ namespace Cevirgec
                 int idx = _fileList.SelectedIndices[0];
                 CropEntry ce = _entries[idx];
                 ce.RangeText = _txtRange.Text.Trim();
-                _fileList.Items[idx].SubItems[2].Text = string.IsNullOrEmpty(ce.RangeText) ? "(yok)" : ce.RangeText;
-                List<int> parsed = ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages);
+                List<int> parsed = string.IsNullOrWhiteSpace(ce.RangeText)
+                    ? new List<int>()
+                    : ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages);
                 HashSet<int> set = new HashSet<int>(parsed);
                 for (int i = 0; i < _chkPages.Items.Count; i++)
-                    _chkPages.SetItemChecked(i, set.Contains(i + 1));
-                _lblPreviewInfo.ForeColor = _mutedColor;
-                _lblPreviewInfo.Text = string.Format("3) {0} — {1} {2}", ce.DisplayName, parsed.Count, L.T("seçildi", "selected"));
+                {
+                    bool want = set.Contains(i + 1);
+                    if (_chkPages.GetItemChecked(i) != want)
+                        _chkPages.SetItemChecked(i, want);
+                }
+                _fileList.Items[idx].SubItems[2].Text = FormatEntryListColumn(ce);
+                UpdatePreviewHeaderForEntry(ce);
             }
             catch (Exception ex)
             {
@@ -1145,15 +1258,19 @@ namespace Cevirgec
                 CropEntry ce = _entries[idx];
                 int pg = changedIdx + 1;
                 List<int> cur = new List<int>();
-                try { cur = ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages); } catch { }
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(ce.RangeText))
+                        cur = ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages);
+                }
+                catch { }
                 if (isChecked) { if (!cur.Contains(pg)) cur.Add(pg); }
                 else cur.RemoveAll(delegate(int x) { return x == pg; });
                 string fmt = ConversionEngine.FormatPageRanges(cur);
                 ce.RangeText = fmt;
                 _txtRange.Text = fmt;
-                _fileList.Items[idx].SubItems[2].Text = string.IsNullOrEmpty(fmt) ? "(yok)" : fmt;
-                _lblPreviewInfo.ForeColor = _mutedColor;
-                _lblPreviewInfo.Text = string.Format("3) {0} — {1} {2}", ce.DisplayName, cur.Count, L.T("seçildi", "selected"));
+                _fileList.Items[idx].SubItems[2].Text = FormatEntryListColumn(ce);
+                UpdatePreviewHeaderForEntry(ce);
             }
             finally { _syncing = false; }
             UpdateTotals();
@@ -1182,9 +1299,8 @@ namespace Cevirgec
                 string fmt = ConversionEngine.FormatPageRanges(sel);
                 ce.RangeText = fmt;
                 _txtRange.Text = fmt;
-                _fileList.Items[idx].SubItems[2].Text = string.IsNullOrEmpty(fmt) ? "(yok)" : fmt;
-                _lblPreviewInfo.ForeColor = _mutedColor;
-                _lblPreviewInfo.Text = string.Format("3) {0} — {1} {2}", ce.DisplayName, sel.Count, L.T("seçildi", "selected"));
+                _fileList.Items[idx].SubItems[2].Text = FormatEntryListColumn(ce);
+                UpdatePreviewHeaderForEntry(ce);
             }
             finally { _syncing = false; }
             UpdateTotals();
@@ -1251,10 +1367,12 @@ namespace Cevirgec
                 if (valid.Count > 0)
                 {
                     ce.RangeText = ConversionEngine.FormatPageRanges(valid);
-                    _fileList.Items[i].SubItems[2].Text = ce.RangeText;
+                    _fileList.Items[i].SubItems[2].Text = FormatEntryListColumn(ce);
                     updated++;
                 }
             }
+            if (_fileList.SelectedIndices.Count == 1)
+                UpdatePreviewHeaderForEntry(_entries[_fileList.SelectedIndices[0]]);
             UpdateTotals();
             _lblStatus.Text = string.Format(L.T("Aralık {0} belgeye uygulandı.", "Range applied to {0} documents."), updated);
         }
@@ -1275,13 +1393,14 @@ namespace Cevirgec
 
         private void UpdateTotals()
         {
-            int totalSel = 0;
+            int totalKept = 0;
             foreach (CropEntry ce in _entries)
             {
-                if (string.IsNullOrWhiteSpace(ce.RangeText)) continue;
-                try { totalSel += ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages).Count; } catch { }
+                try { totalKept += ComputeOutputPages(ce).Count; } catch { }
             }
-            _lblTotal.Text = string.Format(L.T("Toplam: {0} belge · {1} sayfa", "Total: {0} files · {1} pages"), _entries.Count, totalSel);
+            _lblTotal.Text = string.Format(
+                L.T("Toplam: {0} belge · {1} sayfa kalacak", "Total: {0} files · {1} pages kept"),
+                _entries.Count, totalKept);
         }
 
         private void ShowZoomDialog()
@@ -1318,14 +1437,13 @@ namespace Cevirgec
                 return;
             }
 
-            // Tum girislerin secili sayfalarini dogrula
+            // Tum girislerin kalacak sayfalarini dogrula
             List<KeyValuePair<CropEntry, List<int>>> plan = new List<KeyValuePair<CropEntry, List<int>>>();
             foreach (CropEntry ce in _entries)
             {
-                if (string.IsNullOrWhiteSpace(ce.RangeText)) continue;
                 try
                 {
-                    List<int> pages = ConversionEngine.ParsePageRanges(ce.RangeText, ce.TotalPages);
+                    List<int> pages = ComputeOutputPages(ce);
                     if (pages.Count > 0) plan.Add(new KeyValuePair<CropEntry, List<int>>(ce, pages));
                 }
                 catch (Exception ex)
@@ -1336,7 +1454,11 @@ namespace Cevirgec
             }
             if (plan.Count == 0)
             {
-                DarkUi.ShowMessage(this, L.T("En az bir sayfa seçin.", "Select at least one page."), "Sayfa Kırpma");
+                DarkUi.ShowMessage(this,
+                    IsRemoveMode
+                        ? L.T("Tüm sayfaları silemezsiniz; çıktıda en az 1 sayfa kalmalı.", "You cannot remove all pages; at least 1 page must remain.")
+                        : L.T("En az bir sayfa seçin.", "Select at least one page."),
+                    "Sayfa Kırpma");
                 return;
             }
 
